@@ -17,7 +17,7 @@
   <body>
     <div class="app-shell">
       <header class="topbar">
-        <a class="brand" href="#" aria-label="صفحه اصلی">
+        <a class="brand" href="#home" aria-label="صفحه اصلی">
           <span class="brand-mark">∑</span>
           <span
             ><strong>ریاضی‌یار سوم</strong
@@ -46,7 +46,13 @@
         </div>
       </header>
 
+      <nav class="main-navigation" aria-label="پیمایش اصلی">
+        <a href="#home" id="home-nav-link">خانه</a>
+        <a href="#learn" id="learn-nav-link">یادگیری</a>
+      </nav>
+
       <main>
+        <div id="home-page" class="page-view">
         <section class="welcome panel">
           <div class="welcome-copy">
             <span class="eyebrow">سلام قهرمان ریاضی! 👋</span>
@@ -163,6 +169,24 @@
           <div class="progress-ring" id="progress-ring">
             <strong id="progress-percent">۰٪</strong><small>پیشرفت</small>
           </div>
+        </section>
+        </div>
+
+        <section id="learn-page" class="page-view learn-layout" hidden>
+          <details class="unit-sidebar" id="unit-sidebar" open>
+            <summary>واحدهای یادگیری</summary>
+            <nav aria-label="واحدهای یادگیری">
+              <a class="unit-sidebar-link" id="unit-nav-fractions" href="#unit/fractions">
+                <span class="unit-sidebar-number">۱</span>
+                <span>دنیای کسرها</span>
+              </a>
+              <a class="unit-sidebar-link" id="unit-nav-multiply" href="#unit/multiply">
+                <span class="unit-sidebar-number">۲</span>
+                <span>سیاره‌ی ضرب</span>
+              </a>
+            </nav>
+          </details>
+          <div class="course-content" id="course-content"></div>
         </section>
       </main>
       <footer>

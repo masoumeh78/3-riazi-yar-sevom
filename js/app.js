@@ -4,7 +4,9 @@
     content = $("#modal-content"),
     profileButton = $("#profile-button"),
     profileControl = $("#profile-control"),
-    profileMenu = $("#profile-menu");
+    profileMenu = $("#profile-menu"),
+    learnPage = $("#learn-page"),
+    courseContent = $("#course-content");
   const STORE = "riazi-yar-sevom-progress-v1";
   let supabaseClient = null,
     user = null,
@@ -143,6 +145,258 @@
     tables: "نشانه‌گیری جدول ضرب",
     shop: "فروشگاه ریاضی",
   };
+  const units = {
+    fractions: {
+      number: 1,
+      title: "دنیای کسرها",
+      icon: "🍕",
+      description:
+        "با قسمت‌های مساوی آشنا می‌شوی، کسرها را می‌خوانی و یاد می‌گیری آن‌ها را با هم مقایسه کنی.",
+      activities: [
+        { id: "fractions", name: "درس تعاملی کسرها", icon: "د" },
+        { id: "pizza", name: "پیتزای کسری", icon: "🍕" },
+      ],
+      skills: [
+        "تقسیم به قسمت‌های مساوی",
+        "شناخت صورت و مخرج کسر",
+        "مقایسه‌ی کسرها با مخرج برابر",
+      ],
+      lesson: "درس ۱ · کسرها",
+    },
+    multiply: {
+      number: 2,
+      title: "سیاره‌ی ضرب",
+      icon: "🚀",
+      description:
+        "با گروه‌های مساوی و جمع تکراری، مفهوم ضرب را می‌آموزی و آن را در مسئله‌های ساده به کار می‌بری.",
+      activities: [
+        { id: "multiply", name: "درس تعاملی ضرب", icon: "د" },
+        { id: "tables", name: "نشانه‌گیری جدول ضرب", icon: "🎯" },
+        { id: "shop", name: "فروشگاه ریاضی", icon: "🛍️" },
+      ],
+      skills: [
+        "گروه‌های مساوی و ضرب",
+        "ضرب به شکل جمع تکراری",
+        "حل مسئله‌های ساده‌ی ضرب",
+      ],
+      lesson: "درس ۱ · ضرب",
+    },
+  };
+  const masteryStatuses = [
+    {
+      id: "mastered",
+      label: "مسلط",
+      explanation:
+        "دانش‌آموز در آزمون واحد، پرسش‌های مربوط به این مهارت را در سطح ماهر درست پاسخ داده است.",
+    },
+    {
+      id: "proficient",
+      label: "ماهر",
+      explanation:
+        "دانش‌آموز در تمرین مهارت همه‌ی پرسش‌ها را درست پاسخ داده، یا در کوییز یا آزمون واحد به پرسش‌های این مهارت در سطح آشنا درست پاسخ داده است.",
+    },
+    {
+      id: "familiar",
+      label: "آشنا",
+      explanation:
+        "دانش‌آموز در تمرین مهارت دست‌کم ۷۰٪ گرفته، یا در کوییز یا آزمون واحد دست‌کم به یک پرسش مربوط به این مهارت درست پاسخ داده است.",
+    },
+    {
+      id: "attempted",
+      label: "تلاش‌شده",
+      explanation:
+        "دانش‌آموز در تمرین مهارت کمتر از ۷۰٪ گرفته، یا در کوییز یا آزمون واحد به پرسش‌های مربوط به این مهارت نادرست پاسخ داده است.",
+    },
+    {
+      id: "not-started",
+      label: "شروع‌نشده",
+      explanation: "دانش‌آموز هنوز این مهارت را تمرین نکرده است.",
+    },
+  ];
+  const assessmentTypes = [
+    { id: "quiz", label: "کوییز", icon: "؟", explanation: "فعالیت کوییز برای یک واحد." },
+    {
+      id: "unit-test",
+      label: "آزمون واحد",
+      icon: "✓",
+      explanation: "ارزیابی پایانی برای تمام مطالب یک واحد.",
+    },
+  ];
+  const statusLabels = {
+    mastered: "مسلط",
+    proficient: "ماهر",
+    familiar: "آشنا",
+    attempted: "تلاش‌شده",
+    "not-started": "شروع‌نشده",
+  };
+
+  function currentUnitId() {
+    const match = location.hash.match(/^#unit\/(fractions|multiply)$/);
+    return match ? match[1] : null;
+  }
+  function renderCourseContent(unitId = currentUnitId()) {
+    if (!unitId) {
+      courseContent.innerHTML = `<header class="learn-page-heading">
+        <span class="eyebrow">یادگیری ریاضی</span>
+        <h1>واحدهای یادگیری</h1>
+        <p>یک واحد را انتخاب کن تا با مسیر یادگیری آن آشنا شوی.</p>
+      </header>
+      <div class="unit-card-list">${Object.entries(units)
+        .map(
+          ([id, unit]) => `<a class="unit-card-link" data-unit="${id}" href="#unit/${id}">
+            <span class="unit-card-number">${fa(unit.number)}</span>
+            <span class="unit-card-icon" aria-hidden="true">${unit.icon}</span>
+            <span class="unit-card-copy"><strong>واحد ${fa(unit.number)}: ${unit.title}</strong><small>${unit.description}</small></span>
+            <span class="unit-card-arrow" aria-hidden="true">←</span>
+          </a>`,
+        )
+        .join("")}</div>`;
+      return;
+    }
+
+    const unit = units[unitId];
+    const activityStatuses = unit.activities
+      .map((activity) => {
+        const attempted = state.done.includes(activity.id);
+        const status =
+          attempted && state.badges.includes(activity.id)
+            ? "proficient"
+            : attempted
+              ? "attempted"
+              : "not-started";
+        const statusLabel = statusLabels[status];
+        const tooltip = `${activity.name}\nوضعیت: ${statusLabel}${attempted ? "\nپیشرفت این فعالیت از اطلاعات ذخیره‌شده‌ی فعلی خوانده شده است." : ""}`;
+        return `<button type="button" class="status-box tooltip-trigger" data-tooltip="${escapeHtml(tooltip)}" aria-label="${escapeHtml(`${activity.name}، وضعیت ${statusLabel}`)}" aria-expanded="false">
+          <span class="status-indicator ${status}" aria-hidden="true">${status === "proficient" ? "✓" : ""}</span>
+          <span class="status-box-copy"><strong>${activity.name}</strong><small>${statusLabel}</small></span>
+        </button>`;
+      })
+      .join("");
+    const skillStatuses = unit.skills
+      .map(
+        (skill) => `<button type="button" class="status-box tooltip-trigger" data-tooltip="${escapeHtml(`${skill}\nوضعیت: شروع‌نشده\nپیشرفت این مهارت به‌صورت جداگانه ذخیره نمی‌شود.`)}" aria-label="${escapeHtml(`${skill}، وضعیت شروع‌نشده`)}" aria-expanded="false">
+          <span class="status-indicator not-started" aria-hidden="true"></span>
+          <span class="status-box-copy"><strong>${skill}</strong><small>شروع‌نشده</small></span>
+        </button>`,
+      )
+      .join("");
+    const assessments = assessmentTypes
+      .map(
+        (assessment) => `<button type="button" class="status-box tooltip-trigger" data-tooltip="${escapeHtml(`${assessment.label}\n${assessment.explanation}\nوضعیت: شروع‌نشده؛ پیشرفت این ارزیابی هنوز ثبت نمی‌شود.`)}" aria-label="${assessment.label}، وضعیت شروع‌نشده" aria-expanded="false">
+          <span class="status-indicator assessment" aria-hidden="true">${assessment.icon}</span>
+          <span class="status-box-copy"><strong>${assessment.id === "quiz" ? "کوییز واحد" : assessment.label}</strong><small>شروع‌نشده</small></span>
+        </button>`,
+      )
+      .join("");
+    const legend = masteryStatuses
+      .map(
+        (status) => `<button type="button" class="legend-item tooltip-trigger" data-tooltip="${escapeHtml(status.explanation)}" aria-label="${status.label}: ${escapeHtml(status.explanation)}" aria-expanded="false">
+          <span class="mastery-dot ${status.id}" aria-hidden="true"></span>${status.label}
+        </button>`,
+      )
+      .join("");
+    const assessmentLegend = assessmentTypes
+      .map(
+        (assessment) => `<button type="button" class="legend-item tooltip-trigger" data-tooltip="${escapeHtml(assessment.explanation)}" aria-label="${assessment.label}: ${escapeHtml(assessment.explanation)}" aria-expanded="false">
+          <span class="legend-assessment-icon" aria-hidden="true">${assessment.icon}</span>${assessment.label}
+        </button>`,
+      )
+      .join("");
+
+    courseContent.innerHTML = `<header class="unit-page-heading">
+      <span class="eyebrow">واحد ${fa(unit.number)}</span>
+      <h1>${unit.title}</h1>
+    </header>
+    <section class="course-section" aria-labelledby="mastery-legend-title">
+      <h2 id="mastery-legend-title">راهنمای وضعیت مهارت‌ها</h2>
+      <div class="mastery-legend">${legend}${assessmentLegend}</div>
+    </section>
+    <section class="course-section" aria-labelledby="skill-status-title">
+      <h2 id="skill-status-title">وضعیت مهارت‌ها و فعالیت‌ها</h2>
+      <div class="status-grid">${skillStatuses}${activityStatuses}${assessments}</div>
+      <p class="muted-note">وضعیت فعالیت‌های موجود از پیشرفت ذخیره‌شده خوانده می‌شود. داده‌ی پیشرفت جداگانه برای هر مهارت یا ارزیابی در دسترس نیست؛ بنابراین این موارد شروع‌نشده نمایش داده می‌شوند.</p>
+    </section>
+    <section class="course-section about-unit" aria-labelledby="about-unit-title">
+      <h2 id="about-unit-title">درباره‌ی این واحد</h2>
+      <p>${unit.description}</p>
+    </section>
+    <section class="course-section" aria-labelledby="lesson-structure-title">
+      <h2 id="lesson-structure-title">درس‌های این واحد</h2>
+      <div class="lesson-list">
+        <article class="lesson-card">
+          <h3>${unit.lesson}</h3>
+          <div class="lesson-columns">
+            <section class="lesson-column" aria-label="آموزش">
+              <h4>آموزش</h4>
+              <p>محتوای آموزشی این درس در گام بعد آماده می‌شود.</p>
+            </section>
+            <section class="lesson-column" aria-label="تمرین">
+              <h4>تمرین</h4>
+              <p>تمرین‌های مرتبط پس از آماده‌شدن محتوای درس در این بخش قرار می‌گیرند.</p>
+            </section>
+          </div>
+        </article>
+      </div>
+    </section>`;
+  }
+  function renderRoute() {
+    const route = location.hash.slice(1);
+    const unitId = currentUnitId();
+    const showingLearn = route === "learn" || Boolean(unitId);
+    $("#home-page").hidden = showingLearn;
+    learnPage.hidden = !showingLearn;
+    if (showingLearn) {
+      $("#home-nav-link").removeAttribute("aria-current");
+      $("#learn-nav-link").setAttribute("aria-current", "page");
+    } else {
+      $("#home-nav-link").setAttribute("aria-current", "page");
+      $("#learn-nav-link").removeAttribute("aria-current");
+    }
+    if (!showingLearn) return;
+
+    for (const id of Object.keys(units)) {
+      const link = $(`#unit-nav-${id}`);
+      if (id === unitId) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    }
+    renderCourseContent(unitId);
+  }
+
+  window.addEventListener("hashchange", renderRoute);
+  learnPage.addEventListener("click", (event) => {
+    const trigger = event.target.closest(".tooltip-trigger");
+    if (!trigger) return;
+    const open = !trigger.classList.contains("tooltip-open");
+    learnPage
+      .querySelectorAll(".tooltip-trigger.tooltip-open")
+      .forEach((item) => {
+        item.classList.remove("tooltip-open");
+        item.setAttribute("aria-expanded", "false");
+      });
+    if (open) {
+      trigger.classList.add("tooltip-open");
+      trigger.setAttribute("aria-expanded", "true");
+    }
+  });
+  document.addEventListener("click", (event) => {
+    if (event.target.closest(".tooltip-trigger")) return;
+    learnPage
+      .querySelectorAll(".tooltip-trigger.tooltip-open")
+      .forEach((item) => {
+        item.classList.remove("tooltip-open");
+        item.setAttribute("aria-expanded", "false");
+      });
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    learnPage
+      .querySelectorAll(".tooltip-trigger.tooltip-open")
+      .forEach((item) => {
+        item.classList.remove("tooltip-open");
+        item.setAttribute("aria-expanded", "false");
+      });
+  });
+
   function startQuiz(kind) {
     const list = questions[kind] || questions.fractions;
     let index = 0,
@@ -413,6 +667,7 @@
       state = emptyState();
       localStorage.setItem(STORE, JSON.stringify(state));
       renderStats();
+      if (!learnPage.hidden) renderCourseContent();
       renderProfileMenu();
       setConnection("Supabase آماده است", true);
       closeProfileMenu();
@@ -447,6 +702,7 @@
       };
       localStorage.setItem(STORE, JSON.stringify(state));
       renderStats();
+      if (!learnPage.hidden) renderCourseContent();
     } else {
       await syncProgressNow();
     }
@@ -473,6 +729,7 @@
   function saveState() {
     localStorage.setItem(STORE, JSON.stringify(state));
     renderStats();
+    if (!learnPage.hidden) renderCourseContent();
     if (supabaseClient && user) {
       clearTimeout(syncTimer);
       syncTimer = setTimeout(() => syncProgressNow(), 500);
@@ -543,5 +800,6 @@
     };
   }
   renderStats();
+  renderRoute();
   initSupabase();
 })();
