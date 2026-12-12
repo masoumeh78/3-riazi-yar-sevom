@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#6758d8" />
+    <title>یادگیری ریاضی | ریاضی‌یار سوم</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="صفحه اصلی">
+          <span class="brand-mark">∑</span>
+          <span
+            ><strong>ریاضی‌یار سوم</strong
+            ><small>یادگیری با بازی و شادی</small></span
+          >
+        </a>
+        <div class="top-actions">
+          <span class="connection" id="connection-status"
+            ><i></i> در حال بررسی اتصال</span
+          >
+          <div class="profile-control" id="profile-control">
+            <button
+              class="avatar"
+              id="profile-button"
+              type="button"
+              title="پروفایل"
+              aria-label="پروفایل یادگیرنده"
+              aria-haspopup="true"
+              aria-expanded="false"
+              aria-controls="profile-menu"
+            >
+              😊
+            </button>
+            <div class="profile-menu" id="profile-menu" hidden></div>
+          </div>
+        </div>
+      </header>
+
+      <nav class="main-navigation" aria-label="پیمایش اصلی">
+        <a href="/" id="home-nav-link">خانه</a>
+        <a href="/learn" id="learn-nav-link" aria-current="page">یادگیری</a>
+      </nav>
+
+      <main>
+        <section id="learn-page" class="learn-layout">
+          <details class="unit-sidebar" id="unit-sidebar" open>
+            <summary>واحدهای یادگیری</summary>
+            <nav aria-label="واحدهای یادگیری">
+              <a
+                class="unit-sidebar-link"
+                id="unit-nav-fractions"
+                href="#unit/fractions"
+              >
+                <span class="unit-sidebar-number">۱</span>
+                <span>دنیای کسرها</span>
+              </a>
+              <a
+                class="unit-sidebar-link"
+                id="unit-nav-multiply"
+                href="#unit/multiply"
+              >
+                <span class="unit-sidebar-number">۲</span>
+                <span>سیاره‌ی ضرب</span>
+              </a>
+            </nav>
+          </details>
+          <div class="course-content" id="course-content"></div>
+        </section>
+      </main>
+      <footer>
+        ساخته‌شده برای یادگیری شیرین ریاضی 💜 <span>ریاضی‌یار سوم</span>
+      </footer>
+    </div>
+
+    <div class="modal-backdrop" id="modal-backdrop" hidden>
+      <section
+        class="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-title"
+      >
+        <button class="modal-close" id="modal-close" aria-label="بستن">
+          ×
+        </button>
+        <div id="modal-content"></div>
+      </section>
+    </div>
+
+    <script src="../js/config.js"></script>
+    <script src="../js/app.js"></script>
+  </body>
+</html>

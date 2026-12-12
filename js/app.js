@@ -29,6 +29,7 @@
   }
   const fa = (n) => new Intl.NumberFormat("fa-IR").format(n);
   function renderStats() {
+    if (!$("#points-total")) return;
     $("#points-total").textContent = fa(state.points);
     $("#badges-total").textContent = fa(state.badges.length);
     $("#lessons-total").textContent = fa(state.lessons);
@@ -340,19 +341,10 @@
     </section>`;
   }
   function renderRoute() {
-    const route = location.hash.slice(1);
+    if (!learnPage) return;
     const unitId = currentUnitId();
-    const showingLearn = route === "learn" || Boolean(unitId);
-    $("#home-page").hidden = showingLearn;
-    learnPage.hidden = !showingLearn;
-    if (showingLearn) {
-      $("#home-nav-link").removeAttribute("aria-current");
-      $("#learn-nav-link").setAttribute("aria-current", "page");
-    } else {
-      $("#home-nav-link").setAttribute("aria-current", "page");
-      $("#learn-nav-link").removeAttribute("aria-current");
-    }
-    if (!showingLearn) return;
+    $("#home-nav-link").removeAttribute("aria-current");
+    $("#learn-nav-link").setAttribute("aria-current", "page");
 
     for (const id of Object.keys(units)) {
       const link = $(`#unit-nav-${id}`);
@@ -362,40 +354,42 @@
     renderCourseContent(unitId);
   }
 
-  window.addEventListener("hashchange", renderRoute);
-  learnPage.addEventListener("click", (event) => {
-    const trigger = event.target.closest(".tooltip-trigger");
-    if (!trigger) return;
-    const open = !trigger.classList.contains("tooltip-open");
-    learnPage
-      .querySelectorAll(".tooltip-trigger.tooltip-open")
-      .forEach((item) => {
-        item.classList.remove("tooltip-open");
-        item.setAttribute("aria-expanded", "false");
-      });
-    if (open) {
-      trigger.classList.add("tooltip-open");
-      trigger.setAttribute("aria-expanded", "true");
-    }
-  });
-  document.addEventListener("click", (event) => {
-    if (event.target.closest(".tooltip-trigger")) return;
-    learnPage
-      .querySelectorAll(".tooltip-trigger.tooltip-open")
-      .forEach((item) => {
-        item.classList.remove("tooltip-open");
-        item.setAttribute("aria-expanded", "false");
-      });
-  });
-  document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") return;
-    learnPage
-      .querySelectorAll(".tooltip-trigger.tooltip-open")
-      .forEach((item) => {
-        item.classList.remove("tooltip-open");
-        item.setAttribute("aria-expanded", "false");
-      });
-  });
+  if (learnPage) {
+    window.addEventListener("hashchange", renderRoute);
+    learnPage.addEventListener("click", (event) => {
+      const trigger = event.target.closest(".tooltip-trigger");
+      if (!trigger) return;
+      const open = !trigger.classList.contains("tooltip-open");
+      learnPage
+        .querySelectorAll(".tooltip-trigger.tooltip-open")
+        .forEach((item) => {
+          item.classList.remove("tooltip-open");
+          item.setAttribute("aria-expanded", "false");
+        });
+      if (open) {
+        trigger.classList.add("tooltip-open");
+        trigger.setAttribute("aria-expanded", "true");
+      }
+    });
+    document.addEventListener("click", (event) => {
+      if (event.target.closest(".tooltip-trigger")) return;
+      learnPage
+        .querySelectorAll(".tooltip-trigger.tooltip-open")
+        .forEach((item) => {
+          item.classList.remove("tooltip-open");
+          item.setAttribute("aria-expanded", "false");
+        });
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      learnPage
+        .querySelectorAll(".tooltip-trigger.tooltip-open")
+        .forEach((item) => {
+          item.classList.remove("tooltip-open");
+          item.setAttribute("aria-expanded", "false");
+        });
+    });
+  }
 
   function startQuiz(kind) {
     const list = questions[kind] || questions.fractions;
@@ -450,7 +444,7 @@
     .forEach((btn) =>
       btn.addEventListener("click", () => startQuiz(btn.dataset.open)),
     );
-  $("#continue-learning").addEventListener("click", () =>
+  $("#continue-learning")?.addEventListener("click", () =>
     startQuiz("fractions"),
   );
   profileButton.addEventListener("click", () => {
@@ -667,7 +661,7 @@
       state = emptyState();
       localStorage.setItem(STORE, JSON.stringify(state));
       renderStats();
-      if (!learnPage.hidden) renderCourseContent();
+      if (learnPage) renderCourseContent();
       renderProfileMenu();
       setConnection("Supabase آماده است", true);
       closeProfileMenu();
@@ -702,7 +696,7 @@
       };
       localStorage.setItem(STORE, JSON.stringify(state));
       renderStats();
-      if (!learnPage.hidden) renderCourseContent();
+      if (learnPage) renderCourseContent();
     } else {
       await syncProgressNow();
     }
@@ -729,7 +723,7 @@
   function saveState() {
     localStorage.setItem(STORE, JSON.stringify(state));
     renderStats();
-    if (!learnPage.hidden) renderCourseContent();
+    if (learnPage) renderCourseContent();
     if (supabaseClient && user) {
       clearTimeout(syncTimer);
       syncTimer = setTimeout(() => syncProgressNow(), 500);
