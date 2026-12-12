@@ -91,6 +91,71 @@ body {
   font-size: 22px;
   cursor: pointer;
 }
+.profile-control {
+  position: relative;
+}
+.profile-menu {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 10px);
+  left: 0;
+  width: min(280px, calc(100vw - 32px));
+  padding: 14px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 12px 32px #29204b1c;
+}
+.profile-menu[hidden] {
+  display: none;
+}
+.profile-menu-name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.profile-menu-email,
+.profile-menu-message {
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.profile-menu-email {
+  margin-top: 3px;
+  direction: ltr;
+  text-align: right;
+}
+.profile-menu-message {
+  line-height: 1.8;
+}
+.profile-menu-actions {
+  display: grid;
+  gap: 7px;
+  margin-top: 12px;
+}
+.profile-menu-actions button {
+  width: 100%;
+  padding: 9px 11px;
+  border: 0;
+  border-radius: 10px;
+  background: #f7f5ff;
+  color: var(--purple);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: right;
+  cursor: pointer;
+}
+.profile-menu-actions button:hover {
+  background: var(--lav);
+}
+.profile-menu-actions button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.profile-menu-actions .profile-logout {
+  color: #b74e36;
+  background: #fff5f2;
+}
 .panel {
   background: #fff;
   border: 1px solid var(--line);
@@ -711,12 +776,6 @@ footer {
 }
 
 /* Authentication UI */
-.auth-top-button {
-  white-space: nowrap;
-  margin: 0;
-  padding: 9px 14px;
-  font-size: 12px;
-}
 .field {
   display: block;
   color: var(--ink);
@@ -765,10 +824,6 @@ footer {
 @media (max-width: 520px) {
   .top-actions {
     gap: 7px;
-  }
-  .auth-top-button {
-    padding: 8px 9px;
-    font-size: 10px;
   }
   .connection {
     max-width: 90px;

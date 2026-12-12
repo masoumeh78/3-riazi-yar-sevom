@@ -1,10 +1,14 @@
 (() => {
   const $ = (s) => document.querySelector(s);
   const modal = $("#modal-backdrop"),
-    content = $("#modal-content");
+    content = $("#modal-content"),
+    profileButton = $("#profile-button"),
+    profileControl = $("#profile-control"),
+    profileMenu = $("#profile-menu");
   const STORE = "riazi-yar-sevom-progress-v1";
   let supabaseClient = null,
     user = null,
+    authReady = false,
     syncTimer = null;
   let state = loadState();
 
@@ -195,10 +199,70 @@
   $("#continue-learning").addEventListener("click", () =>
     startQuiz("fractions"),
   );
-  $("#profile-button").addEventListener("click", showProfile);
-  $("#account-button").addEventListener("click", () =>
-    user ? showAccount() : showAuth("signin"),
-  );
+  profileButton.addEventListener("click", () => {
+    if (profileMenu.hidden) openProfileMenu();
+    else closeProfileMenu();
+  });
+  document.addEventListener("click", (e) => {
+    if (!profileControl.contains(e.target)) closeProfileMenu();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !profileMenu.hidden) closeProfileMenu();
+  });
+
+  function closeProfileMenu() {
+    profileMenu.hidden = true;
+    profileButton.setAttribute("aria-expanded", "false");
+  }
+  function openProfileMenu() {
+    renderProfileMenu();
+    profileMenu.hidden = false;
+    profileButton.setAttribute("aria-expanded", "true");
+  }
+  function renderProfileMenu() {
+    if (!authReady) {
+      profileMenu.innerHTML =
+        '<p class="profile-menu-message">در حال بررسی حساب کاربری…</p>';
+      return;
+    }
+    if (user) {
+      const name =
+        localStorage.getItem("riazi-yar-display-name") ||
+        user.user_metadata?.display_name ||
+        "دانش‌آموز";
+      profileMenu.innerHTML = `<div class="profile-menu-name">${escapeHtml(name)}</div>
+        <div class="profile-menu-email">${escapeHtml(user.email || "")}</div>
+        <div class="profile-menu-actions">
+          <button type="button" id="edit-profile-action">ویرایش پروفایل</button>
+          <button type="button" class="profile-logout" id="logout-action">خروج از حساب</button>
+        </div>`;
+      $("#edit-profile-action").onclick = () => {
+        closeProfileMenu();
+        showProfile();
+      };
+      $("#logout-action").onclick = logout;
+      return;
+    }
+    const unavailable = !supabaseClient;
+    profileMenu.innerHTML = `${unavailable ? '<p class="profile-menu-message">اتصال به سامانه‌ی حساب کاربری در دسترس نیست.</p>' : ""}
+      <div class="profile-menu-actions">
+        <button type="button" id="edit-profile-action">ویرایش پروفایل یادگیرنده</button>
+        <button type="button" id="login-action" ${unavailable ? "disabled" : ""}>ورود</button>
+        <button type="button" id="signup-action" ${unavailable ? "disabled" : ""}>ثبت‌نام</button>
+      </div>`;
+    $("#edit-profile-action").onclick = () => {
+      closeProfileMenu();
+      showProfile();
+    };
+    $("#login-action").onclick = () => {
+      closeProfileMenu();
+      showAuth("signin");
+    };
+    $("#signup-action").onclick = () => {
+      closeProfileMenu();
+      showAuth("signup");
+    };
+  }
 
   function showProfile() {
     const name =
@@ -211,6 +275,7 @@
     $("#save-name").onclick = async () => {
       const displayName = $("#display-name").value.trim();
       localStorage.setItem("riazi-yar-display-name", displayName);
+      renderProfileMenu();
       if (user && supabaseClient) {
         const { error } = await supabaseClient
           .from("profiles")
@@ -337,25 +402,27 @@
       return "رمز عبور باید حداقل ۸ کاراکتر باشد.";
     return message || "عملیات انجام نشد. تنظیمات Supabase را بررسی کن.";
   }
-  function showAccount() {
-    const email = user?.email || "";
-    openModal(
-      `<div class="eyebrow">حساب کاربری</div><h2>خوش برگشتی! 👋</h2><p>حساب واردشده: <b dir="ltr">${escapeHtml(email)}</b></p><p>پیشرفت این حساب پس از ورود از Supabase بارگذاری و همگام‌سازی می‌شود.</p><button class="btn btn-primary" id="logout-button">خروج از حساب</button>`,
-    );
-    $("#logout-button").onclick = async () => {
+  async function logout(event) {
+    const button = event.currentTarget;
+    button.disabled = true;
+    button.textContent = "در حال خروج…";
+    try {
       const { error } = await supabaseClient.auth.signOut();
-      if (error) return showMessage(error.message, "error");
+      if (error) throw error;
       user = null;
       state = emptyState();
       localStorage.setItem(STORE, JSON.stringify(state));
       renderStats();
-      $("#account-button").textContent = "ورود / ثبت‌نام";
+      renderProfileMenu();
       setConnection("Supabase آماده است", true);
-      closeModal();
-    };
+      closeProfileMenu();
+    } catch (error) {
+      renderProfileMenu();
+      showMessage(error.message || "خروج از حساب انجام نشد.", "error");
+    }
   }
   async function afterLogin() {
-    $("#account-button").textContent = "حساب من";
+    renderProfileMenu();
     setConnection("متصل به حساب", true);
     await loadRemoteProgress();
     closeModal();
@@ -419,7 +486,8 @@
       !window.supabase?.createClient
     ) {
       setConnection("حالت آزمایشی", false);
-      $("#account-button").disabled = true;
+      authReady = true;
+      renderProfileMenu();
       return;
     }
     try {
@@ -434,25 +502,27 @@
       const { data, error } = await supabaseClient.auth.getSession();
       if (error) throw error;
       user = data.session?.user || null;
+      authReady = true;
       setConnection(user ? "متصل به حساب" : "Supabase آماده است", true);
-      $("#account-button").textContent = user ? "حساب من" : "ورود / ثبت‌نام";
+      renderProfileMenu();
       if (user) await loadRemoteProgress();
       supabaseClient.auth.onAuthStateChange(async (event, session) => {
         user = session?.user || null;
+        renderProfileMenu();
         if (user) {
-          $("#account-button").textContent = "حساب من";
           if (event === "PASSWORD_RECOVERY") showPasswordUpdate();
           else if (event === "SIGNED_IN") {
             setConnection("متصل به حساب", true);
             await loadRemoteProgress();
           }
         } else {
-          $("#account-button").textContent = "ورود / ثبت‌نام";
           setConnection("Supabase آماده است", true);
         }
       });
     } catch (e) {
       console.error("Supabase init:", e);
+      authReady = true;
+      renderProfileMenu();
       setConnection("خطا در اتصال", false);
     }
   }

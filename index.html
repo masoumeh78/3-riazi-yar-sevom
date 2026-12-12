@@ -28,10 +28,21 @@
           <span class="connection" id="connection-status"
             ><i></i> در حال بررسی اتصال</span
           >
-          <button class="btn btn-light auth-top-button" id="account-button">
-            ورود / ثبت‌نام
-          </button>
-          <button class="avatar" id="profile-button" title="پروفایل">😊</button>
+          <div class="profile-control" id="profile-control">
+            <button
+              class="avatar"
+              id="profile-button"
+              type="button"
+              title="پروفایل"
+              aria-label="پروفایل یادگیرنده"
+              aria-haspopup="true"
+              aria-expanded="false"
+              aria-controls="profile-menu"
+            >
+              😊
+            </button>
+            <div class="profile-menu" id="profile-menu" hidden></div>
+          </div>
         </div>
       </header>
 
