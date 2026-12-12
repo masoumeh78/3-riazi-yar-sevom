@@ -1,103 +1,179 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#6758d8">
-  <title>ریاضی‌یار سوم | یادگیری با بازی</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-</head>
-<body>
-  <div class="app-shell">
-    <header class="topbar">
-      <a class="brand" href="#" aria-label="صفحه اصلی">
-        <span class="brand-mark">∑</span>
-        <span><strong>ریاضی‌یار سوم</strong><small>یادگیری با بازی و شادی</small></span>
-      </a>
-      <div class="top-actions">
-        <span class="connection" id="connection-status"><i></i> حالت آزمایشی</span>
-        <button class="avatar" id="profile-button" title="پروفایل">😊</button>
-      </div>
-    </header>
-
-    <main>
-      <section class="welcome panel">
-        <div class="welcome-copy">
-          <span class="eyebrow">سلام قهرمان ریاضی! 👋</span>
-          <h1>امروز آماده‌ای <span class="gradient-text">باهوش‌تر</span> بشی؟</h1>
-          <p>با چند بازی کوتاه، کسرها و جدول ضرب رو مثل آب خوردن یاد بگیر.</p>
-          <button class="btn btn-primary" id="continue-learning">ادامه‌ی یادگیری <span>←</span></button>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#6758d8" />
+    <title>ریاضی‌یار سوم | یادگیری با بازی</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="صفحه اصلی">
+          <span class="brand-mark">∑</span>
+          <span
+            ><strong>ریاضی‌یار سوم</strong
+            ><small>یادگیری با بازی و شادی</small></span
+          >
+        </a>
+        <div class="top-actions">
+          <span class="connection" id="connection-status"
+            ><i></i> در حال بررسی اتصال</span
+          >
+          <button class="btn btn-light auth-top-button" id="account-button">
+            ورود / ثبت‌نام
+          </button>
+          <button class="avatar" id="profile-button" title="پروفایل">😊</button>
         </div>
-        <div class="welcome-art" aria-hidden="true">
-          <div class="sun">✦</div><div class="big-planet">3</div>
-          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-          <span class="float f1">÷</span><span class="float f2">×</span><span class="float f3">½</span>
-          <span class="star s1">✦</span><span class="star s2">✧</span>
-        </div>
-      </section>
+      </header>
 
-      <section class="stats-grid" aria-label="آمار یادگیری">
-        <article class="stat-card"><span class="stat-icon purple">⭐</span><div><strong id="points-total">۰</strong><small>امتیازهای من</small></div></article>
-        <article class="stat-card"><span class="stat-icon orange">🏅</span><div><strong id="badges-total">۰</strong><small>نشان‌های من</small></div></article>
-        <article class="stat-card"><span class="stat-icon green">📚</span><div><strong id="lessons-total">۰</strong><small>تمرین انجام‌شده</small></div></article>
-      </section>
-
-      <section class="section-head">
-        <div><span class="eyebrow">مسیر ماجراجویی</span><h2>از کجا شروع کنیم؟</h2></div>
-        <span class="soft-pill">پایه سوم ابتدایی</span>
-      </section>
-
-      <section class="learning-grid">
-        <article class="learning-card fractions-card">
-          <div class="card-top"><span class="topic-icon">🍕</span><span class="level">مرحله ۱ · آسان</span></div>
-          <h3>دنیای کسرها</h3>
-          <p>یاد بگیر هر چیز رو به قسمت‌های مساوی تقسیم کنی.</p>
-          <div class="fraction-preview" aria-label="نمایش سه چهارم">
-            <div class="fraction-pie"><span></span><span></span><span></span><span></span></div>
-            <div class="fraction-label"><b>۳</b><i></i><b>۴</b></div>
+      <main>
+        <section class="welcome panel">
+          <div class="welcome-copy">
+            <span class="eyebrow">سلام قهرمان ریاضی! 👋</span>
+            <h1>
+              امروز آماده‌ای <span class="gradient-text">باهوش‌تر</span> بشی؟
+            </h1>
+            <p>با چند بازی کوتاه، کسرها و جدول ضرب رو مثل آب خوردن یاد بگیر.</p>
+            <button class="btn btn-primary" id="continue-learning">
+              ادامه‌ی یادگیری <span>←</span>
+            </button>
           </div>
-          <button class="btn btn-light" data-open="fractions">شروع ماجرای کسرها <span>←</span></button>
-        </article>
-        <article class="learning-card multiply-card">
-          <div class="card-top"><span class="topic-icon">🚀</span><span class="level">مرحله ۲ · آسان</span></div>
-          <h3>سیاره‌ی ضرب</h3>
-          <p>با گروه‌های مساوی، ضرب رو سریع و راحت یاد بگیر.</p>
-          <div class="array-preview" aria-label="سه ردیف چهار تایی">
-            <span>● ● ● ●</span><span>● ● ● ●</span><span>● ● ● ●</span>
+          <div class="welcome-art" aria-hidden="true">
+            <div class="sun">✦</div>
+            <div class="big-planet">3</div>
+            <div class="orbit orbit-one"></div>
+            <div class="orbit orbit-two"></div>
+            <span class="float f1">÷</span><span class="float f2">×</span
+            ><span class="float f3">½</span> <span class="star s1">✦</span
+            ><span class="star s2">✧</span>
           </div>
-          <button class="btn btn-light" data-open="multiply">پرواز به سیاره‌ی ضرب <span>←</span></button>
-        </article>
-      </section>
+        </section>
 
-      <section class="section-head game-heading">
-        <div><span class="eyebrow">وقت بازیه!</span><h2>بازی‌های کوتاه</h2></div>
-      </section>
-      <section class="games-grid">
-        <button class="game-tile" data-open="pizza"><span>🍕</span><b>پیتزای کسری</b><small>کسرها رو بساز</small></button>
-        <button class="game-tile" data-open="tables"><span>🎯</span><b>نشانه‌گیری ضرب</b><small>جواب درست رو پیدا کن</small></button>
-        <button class="game-tile" data-open="shop"><span>🛍️</span><b>فروشگاه ریاضی</b><small>با ریاضی خرید کن</small></button>
-      </section>
+        <section class="stats-grid" aria-label="آمار یادگیری">
+          <article class="stat-card">
+            <span class="stat-icon purple">⭐</span>
+            <div>
+              <strong id="points-total">۰</strong><small>امتیازهای من</small>
+            </div>
+          </article>
+          <article class="stat-card">
+            <span class="stat-icon orange">🏅</span>
+            <div>
+              <strong id="badges-total">۰</strong><small>نشان‌های من</small>
+            </div>
+          </article>
+          <article class="stat-card">
+            <span class="stat-icon green">📚</span>
+            <div>
+              <strong id="lessons-total">۰</strong
+              ><small>تمرین انجام‌شده</small>
+            </div>
+          </article>
+        </section>
 
-      <section class="progress-panel panel">
-        <div><span class="eyebrow">قدم به قدم تا قهرمانی</span><h2>پیشرفت من</h2><p id="progress-caption">هنوز اول راهی؛ اولین تمرینت رو انجام بده!</p></div>
-        <div class="progress-ring" id="progress-ring"><strong id="progress-percent">۰٪</strong><small>پیشرفت</small></div>
+        <section class="section-head">
+          <div>
+            <span class="eyebrow">مسیر ماجراجویی</span>
+            <h2>از کجا شروع کنیم؟</h2>
+          </div>
+          <span class="soft-pill">پایه سوم ابتدایی</span>
+        </section>
+
+        <section class="learning-grid">
+          <article class="learning-card fractions-card">
+            <div class="card-top">
+              <span class="topic-icon">🍕</span
+              ><span class="level">مرحله ۱ · آسان</span>
+            </div>
+            <h3>دنیای کسرها</h3>
+            <p>یاد بگیر هر چیز رو به قسمت‌های مساوی تقسیم کنی.</p>
+            <div class="fraction-preview" aria-label="نمایش سه چهارم">
+              <div class="fraction-pie">
+                <span></span><span></span><span></span><span></span>
+              </div>
+              <div class="fraction-label"><b>۳</b><i></i><b>۴</b></div>
+            </div>
+            <button class="btn btn-light" data-open="fractions">
+              شروع ماجرای کسرها <span>←</span>
+            </button>
+          </article>
+          <article class="learning-card multiply-card">
+            <div class="card-top">
+              <span class="topic-icon">🚀</span
+              ><span class="level">مرحله ۲ · آسان</span>
+            </div>
+            <h3>سیاره‌ی ضرب</h3>
+            <p>با گروه‌های مساوی، ضرب رو سریع و راحت یاد بگیر.</p>
+            <div class="array-preview" aria-label="سه ردیف چهار تایی">
+              <span>● ● ● ●</span><span>● ● ● ●</span><span>● ● ● ●</span>
+            </div>
+            <button class="btn btn-light" data-open="multiply">
+              پرواز به سیاره‌ی ضرب <span>←</span>
+            </button>
+          </article>
+        </section>
+
+        <section class="section-head game-heading">
+          <div>
+            <span class="eyebrow">وقت بازیه!</span>
+            <h2>بازی‌های کوتاه</h2>
+          </div>
+        </section>
+        <section class="games-grid">
+          <button class="game-tile" data-open="pizza">
+            <span>🍕</span><b>پیتزای کسری</b><small>کسرها رو بساز</small>
+          </button>
+          <button class="game-tile" data-open="tables">
+            <span>🎯</span><b>نشانه‌گیری ضرب</b
+            ><small>جواب درست رو پیدا کن</small>
+          </button>
+          <button class="game-tile" data-open="shop">
+            <span>🛍️</span><b>فروشگاه ریاضی</b><small>با ریاضی خرید کن</small>
+          </button>
+        </section>
+
+        <section class="progress-panel panel">
+          <div>
+            <span class="eyebrow">قدم به قدم تا قهرمانی</span>
+            <h2>پیشرفت من</h2>
+            <p id="progress-caption">
+              هنوز اول راهی؛ اولین تمرینت رو انجام بده!
+            </p>
+          </div>
+          <div class="progress-ring" id="progress-ring">
+            <strong id="progress-percent">۰٪</strong><small>پیشرفت</small>
+          </div>
+        </section>
+      </main>
+      <footer>
+        ساخته‌شده برای یادگیری شیرین ریاضی 💜 <span>ریاضی‌یار سوم</span>
+      </footer>
+    </div>
+
+    <div class="modal-backdrop" id="modal-backdrop" hidden>
+      <section
+        class="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-title"
+      >
+        <button class="modal-close" id="modal-close" aria-label="بستن">
+          ×
+        </button>
+        <div id="modal-content"></div>
       </section>
-    </main>
-    <footer>ساخته‌شده برای یادگیری شیرین ریاضی 💜 <span>ریاضی‌یار سوم</span></footer>
-  </div>
+    </div>
 
-  <div class="modal-backdrop" id="modal-backdrop" hidden>
-    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-      <button class="modal-close" id="modal-close" aria-label="بستن">×</button>
-      <div id="modal-content"></div>
-    </section>
-  </div>
-
-  <script src="js/config.js"></script>
-  <script src="js/app.js"></script>
-</body>
+    <script src="js/config.js"></script>
+    <script src="js/app.js"></script>
+  </body>
 </html>

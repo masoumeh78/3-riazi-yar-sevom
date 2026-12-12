@@ -1,125 +1,477 @@
 (() => {
   const $ = (s) => document.querySelector(s);
-  const modal = $("#modal-backdrop"), content = $("#modal-content");
+  const modal = $("#modal-backdrop"),
+    content = $("#modal-content");
   const STORE = "riazi-yar-sevom-progress-v1";
-  let supabase = null, user = null;
+  let supabaseClient = null,
+    user = null,
+    syncTimer = null;
   let state = loadState();
 
+  function emptyState() {
+    return { points: 0, lessons: 0, badges: [], done: [] };
+  }
   function loadState() {
-    try { return JSON.parse(localStorage.getItem(STORE)) || {points:0, lessons:0, badges:[], done:[]} }
-    catch { return {points:0, lessons:0, badges:[], done:[]} }
+    try {
+      return {
+        ...emptyState(),
+        ...(JSON.parse(localStorage.getItem(STORE)) || {}),
+      };
+    } catch {
+      return emptyState();
+    }
   }
-  function saveState() {
-    localStorage.setItem(STORE, JSON.stringify(state));
-    renderStats();
-    if (supabase && user) syncProgress();
-  }
-  const fa = n => new Intl.NumberFormat("fa-IR").format(n);
+  const fa = (n) => new Intl.NumberFormat("fa-IR").format(n);
   function renderStats() {
     $("#points-total").textContent = fa(state.points);
     $("#badges-total").textContent = fa(state.badges.length);
     $("#lessons-total").textContent = fa(state.lessons);
-    const pct = Math.min(100, Math.round(state.done.length / 8 * 100));
+    const pct = Math.min(100, Math.round((state.done.length / 8) * 100));
     $("#progress-percent").textContent = fa(pct) + "٪";
-    $("#progress-ring").style.background = `conic-gradient(#6b5ce7 ${pct*3.6}deg,#fff 0deg)`;
-    $("#progress-caption").textContent = pct ? `${fa(state.done.length)} بخش از ۸ بخش رو پشت سر گذاشتی. عالیه!` : "هنوز اول راهی؛ اولین تمرینت رو انجام بده!";
+    $("#progress-ring").style.background =
+      `conic-gradient(#6b5ce7 ${pct * 3.6}deg,#fff 0deg)`;
+    $("#progress-caption").textContent = pct
+      ? `${fa(state.done.length)} بخش از ۸ بخش رو پشت سر گذاشتی. عالیه!`
+      : "هنوز اول راهی؛ اولین تمرینت رو انجام بده!";
   }
-  function openModal(html) { content.innerHTML = html; modal.hidden = false; $("#modal-close").focus(); }
-  function closeModal() { modal.hidden = true; content.innerHTML = ""; }
+  function setConnection(text, ok = false) {
+    $("#connection-status").innerHTML =
+      `<i style="background:${ok ? "#32b98b" : "#ffb34e"}"></i>${text}`;
+  }
+  function openModal(html) {
+    content.innerHTML = html;
+    modal.hidden = false;
+    $("#modal-close").focus();
+  }
+  function closeModal() {
+    modal.hidden = true;
+    content.innerHTML = "";
+  }
   $("#modal-close").addEventListener("click", closeModal);
-  modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeModal();
+  });
 
   const questions = {
     fractions: [
-      {q:"یک پیتزا به ۴ قسمت مساوی تقسیم شده. اگر ۱ قسمت را بخوریم، چه کسری خورده‌ایم؟",a:["۱/۴","۲/۴","۳/۴","۴/۴"],c:0,ex:"یک قسمت از چهار قسمت مساوی یعنی یک‌چهارم."},
-      {q:"در کسر ۳/۴، عدد پایین (مخرج) چه چیزی را نشان می‌دهد؟",a:["قسمت‌های رنگی","تعداد کل قسمت‌های مساوی","تعداد شکل‌ها","امتیاز"],c:1,ex:"مخرج تعداد همه‌ی قسمت‌های مساوی را نشان می‌دهد."},
-      {q:"کدام کسر بزرگ‌تر است؟",a:["۱/۴","۳/۴","هر دو برابرند","نمی‌دانیم"],c:1,ex:"وقتی مخرج‌ها برابرند، صورت بزرگ‌تر کسر بزرگ‌تری می‌سازد."}
+      {
+        q: "یک پیتزا به ۴ قسمت مساوی تقسیم شده. اگر ۱ قسمت را بخوریم، چه کسری خورده‌ایم؟",
+        a: ["۱/۴", "۲/۴", "۳/۴", "۴/۴"],
+        c: 0,
+        ex: "یک قسمت از چهار قسمت مساوی یعنی یک‌چهارم.",
+      },
+      {
+        q: "در کسر ۳/۴، عدد پایین (مخرج) چه چیزی را نشان می‌دهد؟",
+        a: [
+          "قسمت‌های رنگی",
+          "تعداد کل قسمت‌های مساوی",
+          "تعداد شکل‌ها",
+          "امتیاز",
+        ],
+        c: 1,
+        ex: "مخرج تعداد همه‌ی قسمت‌های مساوی را نشان می‌دهد.",
+      },
+      {
+        q: "کدام کسر بزرگ‌تر است؟",
+        a: ["۱/۴", "۳/۴", "هر دو برابرند", "نمی‌دانیم"],
+        c: 1,
+        ex: "وقتی مخرج‌ها برابرند، صورت بزرگ‌تر کسر بزرگ‌تری می‌سازد.",
+      },
     ],
     multiply: [
-      {q:"۳ دسته‌ی ۴ تایی، روی هم چندتا می‌شود؟",a:["۷","۱۰","۱۲","۱۴"],c:2,ex:"۴ + ۴ + ۴ = ۱۲، پس ۳ × ۴ = ۱۲."},
-      {q:"۵ × ۲ چند می‌شود؟",a:["۷","۱۰","۱۲","۱۵"],c:1,ex:"پنج دسته‌ی دوتایی یعنی ۲ + ۲ + ۲ + ۲ + ۲ = ۱۰."},
-      {q:"اگر ۴ جعبه و در هر جعبه ۳ مداد باشد، چند مداد داریم؟",a:["۷","۹","۱۲","۱۴"],c:2,ex:"۴ × ۳ = ۱۲ مداد."}
+      {
+        q: "۳ دسته‌ی ۴ تایی، روی هم چندتا می‌شود؟",
+        a: ["۷", "۱۰", "۱۲", "۱۴"],
+        c: 2,
+        ex: "۴ + ۴ + ۴ = ۱۲، پس ۳ × ۴ = ۱۲.",
+      },
+      {
+        q: "۵ × ۲ چند می‌شود؟",
+        a: ["۷", "۱۰", "۱۲", "۱۵"],
+        c: 1,
+        ex: "پنج دسته‌ی دوتایی یعنی ۲ + ۲ + ۲ + ۲ + ۲ = ۱۰.",
+      },
+      {
+        q: "اگر ۴ جعبه و در هر جعبه ۳ مداد باشد، چند مداد داریم؟",
+        a: ["۷", "۹", "۱۲", "۱۴"],
+        c: 2,
+        ex: "۴ × ۳ = ۱۲ مداد.",
+      },
     ],
     pizza: [
-      {q:"برای ساختن کسر ۲/۴ چند قسمت از چهار قسمت را رنگ می‌کنی؟",a:["۱ قسمت","۲ قسمت","۳ قسمت","۴ قسمت"],c:1,ex:"صورت کسر می‌گوید چند قسمت را انتخاب کنیم."}
+      {
+        q: "برای ساختن کسر ۲/۴ چند قسمت از چهار قسمت را رنگ می‌کنی؟",
+        a: ["۱ قسمت", "۲ قسمت", "۳ قسمت", "۴ قسمت"],
+        c: 1,
+        ex: "صورت کسر می‌گوید چند قسمت را انتخاب کنیم.",
+      },
     ],
     tables: [
-      {q:"۷ × ۳ = ؟",a:["۱۸","۲۰","۲۱","۲۴"],c:2,ex:"سه دسته‌ی هفت‌تایی برابر ۲۱ است."},
-      {q:"۶ × ۴ = ؟",a:["۲۰","۲۲","۲۴","۲۶"],c:2,ex:"۶ + ۶ + ۶ + ۶ = ۲۴."}
+      {
+        q: "۷ × ۳ = ؟",
+        a: ["۱۸", "۲۰", "۲۱", "۲۴"],
+        c: 2,
+        ex: "سه دسته‌ی هفت‌تایی برابر ۲۱ است.",
+      },
+      {
+        q: "۶ × ۴ = ؟",
+        a: ["۲۰", "۲۲", "۲۴", "۲۶"],
+        c: 2,
+        ex: "۶ + ۶ + ۶ + ۶ = ۲۴.",
+      },
     ],
     shop: [
-      {q:"هر مداد ۳ سکه است. قیمت ۴ مداد چند سکه می‌شود؟",a:["۷","۹","۱۲","۱۵"],c:2,ex:"۴ × ۳ = ۱۲ سکه."}
-    ]
+      {
+        q: "هر مداد ۳ سکه است. قیمت ۴ مداد چند سکه می‌شود؟",
+        a: ["۷", "۹", "۱۲", "۱۵"],
+        c: 2,
+        ex: "۴ × ۳ = ۱۲ سکه.",
+      },
+    ],
   };
-  const titles = {fractions:"درس تعاملی کسرها",multiply:"درس تعاملی ضرب",pizza:"بازی پیتزای کسری",tables:"نشانه‌گیری جدول ضرب",shop:"فروشگاه ریاضی"};
+  const titles = {
+    fractions: "درس تعاملی کسرها",
+    multiply: "درس تعاملی ضرب",
+    pizza: "بازی پیتزای کسری",
+    tables: "نشانه‌گیری جدول ضرب",
+    shop: "فروشگاه ریاضی",
+  };
   function startQuiz(kind) {
     const list = questions[kind] || questions.fractions;
-    let index = 0, correct = 0;
-    function draw(feedback="") {
+    let index = 0,
+      correct = 0;
+    function draw(feedback = "") {
       const q = list[index];
       if (!q) {
         const earned = correct * 10 + 5;
-        state.points += earned; state.lessons += 1;
+        state.points += earned;
+        state.lessons += 1;
         if (!state.done.includes(kind)) state.done.push(kind);
-        if (correct === list.length && !state.badges.includes(kind)) state.badges.push(kind);
+        if (correct === list.length && !state.badges.includes(kind))
+          state.badges.push(kind);
         saveState();
-        openModal(`<div class="eyebrow">آفرین قهرمان! 🎉</div><h2>تمرین تموم شد</h2><p>از ${fa(list.length)} سؤال، ${fa(correct)} پاسخ درست داشتی.</p><div class="question-box"><strong>+${fa(earned)} امتیاز</strong><p>به تلاش قشنگت افتخار کن!</p></div><button class="btn btn-primary" id="finish-btn">برگشت به خانه</button>`);
+        openModal(
+          `<div class="eyebrow">آفرین قهرمان! 🎉</div><h2>تمرین تموم شد</h2><p>از ${fa(list.length)} سؤال، ${fa(correct)} پاسخ درست داشتی.</p><div class="question-box"><strong>+${fa(earned)} امتیاز</strong><p>به تلاش قشنگت افتخار کن!</p></div><button class="btn btn-primary" id="finish-btn">برگشت به خانه</button>`,
+        );
         $("#finish-btn").onclick = closeModal;
         return;
       }
-      openModal(`<div class="eyebrow">${titles[kind]} · سؤال ${fa(index+1)} از ${fa(list.length)}</div><h2>${q.q}</h2><div class="question-box"><span>🤔</span><p>با دقت فکر کن و جواب درست رو انتخاب کن.</p></div><div class="answers">${q.a.map((a,i)=>`<button class="answer-btn" data-answer="${i}">${a}</button>`).join("")}</div><div class="feedback ${feedback ? (feedback.startsWith("درست")?"good":"bad"):""}" id="feedback">${feedback}</div><button class="btn btn-primary" id="next-btn" ${feedback?"":"hidden"}>${index === list.length-1 ? "دیدن نتیجه" : "سؤال بعدی"} ←</button>`);
-      content.querySelectorAll("[data-answer]").forEach(btn => btn.addEventListener("click", () => {
-        if (content.querySelector("[data-answer][disabled]")) return;
-        const chosen = Number(btn.dataset.answer), isCorrect = chosen === q.c;
-        if (isCorrect) correct++;
-        content.querySelectorAll("[data-answer]").forEach(b => { b.disabled = true; if(Number(b.dataset.answer)===q.c)b.style.borderColor="#32b98b"; });
-        $("#feedback").textContent = (isCorrect ? "درست گفتی! ⭐ " : "اشکالی نداره! ") + q.ex;
-        $("#feedback").className = "feedback " + (isCorrect ? "good" : "bad");
-        $("#next-btn").hidden = false;
-      }));
-      $("#next-btn").onclick = () => { index++; draw(); };
+      openModal(
+        `<div class="eyebrow">${titles[kind]} · سؤال ${fa(index + 1)} از ${fa(list.length)}</div><h2>${q.q}</h2><div class="question-box"><span>🤔</span><p>با دقت فکر کن و جواب درست رو انتخاب کن.</p></div><div class="answers">${q.a.map((a, i) => `<button class="answer-btn" data-answer="${i}">${a}</button>`).join("")}</div><div class="feedback ${feedback ? (feedback.startsWith("درست") ? "good" : "bad") : ""}" id="feedback">${feedback}</div><button class="btn btn-primary" id="next-btn" ${feedback ? "" : "hidden"}>${index === list.length - 1 ? "دیدن نتیجه" : "سؤال بعدی"} ←</button>`,
+      );
+      content.querySelectorAll("[data-answer]").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          if (content.querySelector("[data-answer][disabled]")) return;
+          const chosen = Number(btn.dataset.answer),
+            isCorrect = chosen === q.c;
+          if (isCorrect) correct++;
+          content.querySelectorAll("[data-answer]").forEach((b) => {
+            b.disabled = true;
+            if (Number(b.dataset.answer) === q.c)
+              b.style.borderColor = "#32b98b";
+          });
+          $("#feedback").textContent =
+            (isCorrect ? "درست گفتی! ⭐ " : "اشکالی نداره! ") + q.ex;
+          $("#feedback").className = "feedback " + (isCorrect ? "good" : "bad");
+          $("#next-btn").hidden = false;
+        }),
+      );
+      $("#next-btn").onclick = () => {
+        index++;
+        draw();
+      };
     }
     draw();
   }
 
-  document.querySelectorAll("[data-open]").forEach(btn => btn.addEventListener("click", () => startQuiz(btn.dataset.open)));
-  $("#continue-learning").addEventListener("click", () => startQuiz("fractions"));
+  document
+    .querySelectorAll("[data-open]")
+    .forEach((btn) =>
+      btn.addEventListener("click", () => startQuiz(btn.dataset.open)),
+    );
+  $("#continue-learning").addEventListener("click", () =>
+    startQuiz("fractions"),
+  );
   $("#profile-button").addEventListener("click", showProfile);
-  function showProfile() {
-    openModal(`<div class="eyebrow">پروفایل یادگیرنده</div><h2>سلام قهرمان ریاضی! 😊</h2><p>پیشرفتت در این مرورگر ذخیره می‌شه. برای همگام‌سازی بین دستگاه‌ها، اتصال Supabase رو در فایل تنظیمات فعال کن.</p><label>نام نمایشی</label><input class="field" id="display-name" placeholder="مثلاً آریا"><button class="btn btn-primary" id="save-name">ذخیره نام</button><p class="muted-note">اطلاعات حساس مثل نشانی، شماره تلفن یا نام کامل کودک لازم نیست.</p>`);
-    $("#save-name").onclick = () => { localStorage.setItem("riazi-yar-display-name", $("#display-name").value.trim()); closeModal(); };
-    $("#display-name").value = localStorage.getItem("riazi-yar-display-name") || "";
-  }
+  $("#account-button").addEventListener("click", () =>
+    user ? showAccount() : showAuth("signin"),
+  );
 
-  async function initSupabase() {
-    const cfg = window.RIAZI_CONFIG || {};
-    if (!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY || !window.supabase) return;
-    try {
-      supabase = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
-      const {data} = await supabase.auth.getSession();
-      user = data.session?.user || null;
-      $("#connection-status").innerHTML = `<i style="background:#32b98b"></i>${user ? "متصل به حساب" : "Supabase آماده است"}`;
-      if (user) await loadRemoteProgress();
-      supabase.auth.onAuthStateChange((_event, session) => { user = session?.user || null; });
-    } catch (e) { console.warn("Supabase init:", e); }
+  function showProfile() {
+    const name =
+      localStorage.getItem("riazi-yar-display-name") ||
+      user?.user_metadata?.display_name ||
+      "";
+    openModal(
+      `<div class="eyebrow">پروفایل یادگیرنده</div><h2>سلام قهرمان ریاضی! 😊</h2><p>نام نمایشی تو می‌تونه یک نام مستعار باشه؛ نیازی به واردکردن نام کامل کودک نیست.</p><label for="display-name">نام نمایشی</label><input class="field" id="display-name" maxlength="40" placeholder="مثلاً آریا" value="${escapeHtml(name)}"><button class="btn btn-primary" id="save-name">ذخیره نام</button><p class="muted-note">اطلاعات حساس مثل نشانی، شماره تلفن یا نام کامل کودک لازم نیست.</p>`,
+    );
+    $("#save-name").onclick = async () => {
+      const displayName = $("#display-name").value.trim();
+      localStorage.setItem("riazi-yar-display-name", displayName);
+      if (user && supabaseClient) {
+        const { error } = await supabaseClient
+          .from("profiles")
+          .update({ display_name: displayName || "دانش‌آموز" })
+          .eq("id", user.id);
+        if (error)
+          return showMessage("ذخیره نام در حساب انجام نشد: " + error.message);
+      }
+      closeModal();
+    };
+  }
+  function escapeHtml(s) {
+    return String(s).replace(
+      /[&<>"']/g,
+      (c) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        })[c],
+    );
+  }
+  function showMessage(message, type = "info") {
+    const box = $("#auth-message");
+    if (box) {
+      box.textContent = message;
+      box.className = "auth-message " + type;
+    } else
+      (openModal(
+        `<h2>پیام</h2><p>${escapeHtml(message)}</p><button class="btn btn-primary" id="message-ok">متوجه شدم</button>`,
+      ),
+        ($("#message-ok").onclick = closeModal));
+  }
+  function showAuth(mode = "signin", message = "") {
+    const signup = mode === "signup",
+      reset = mode === "reset";
+    openModal(`<div class="eyebrow">حساب کاربری ریاضی‌یار سوم</div>
+      <h2>${signup ? "ساخت حساب دانش‌آموز" : reset ? "بازیابی رمز عبور" : "ورود به حساب"}</h2>
+      <p>${signup ? "ایمیل سرپرست و یک نام نمایشی برای دانش‌آموز وارد کنید." : reset ? "لینک بازیابی به ایمیل سرپرست ارسال می‌شود." : "برای ادامه‌ی یادگیری و دیدن پیشرفت ذخیره‌شده وارد شو."}</p>
+      <div id="auth-message" class="auth-message">${escapeHtml(message)}</div>
+      ${signup ? '<label for="auth-name">نام نمایشی دانش‌آموز</label><input class="field" id="auth-name" maxlength="40" autocomplete="nickname" placeholder="مثلاً آریا">' : ""}
+      <label for="auth-email">ایمیل سرپرست</label><input class="field" id="auth-email" type="email" autocomplete="email" placeholder="parent@example.com" required>
+      ${reset ? "" : '<label for="auth-password">رمز عبور</label><input class="field" id="auth-password" type="password" minlength="8" autocomplete="' + (signup ? "new-password" : "current-password") + '" placeholder="حداقل ۸ کاراکتر" required>'}
+      <button class="btn btn-primary auth-submit" id="auth-submit">${signup ? "ساخت حساب" : reset ? "ارسال لینک بازیابی" : "ورود"}</button>
+      <div class="auth-links">${signup ? '<button type="button" id="go-signin">قبلاً حساب دارم؛ ورود</button>' : reset ? '<button type="button" id="go-signin">بازگشت به ورود</button>' : '<button type="button" id="go-signup">ساخت حساب جدید</button><button type="button" id="go-reset">رمز عبورم را فراموش کرده‌ام</button>'}</div>
+      <p class="muted-note">در ثبت‌نام عمومی، نقش حساب همیشه دانش‌آموز است. نقش معلم یا مدیر از این فرم قابل انتخاب نیست.</p>`);
+    if (signup) $("#go-signin").onclick = () => showAuth("signin");
+    if (reset) $("#go-signin").onclick = () => showAuth("signin");
+    if (!signup && !reset) {
+      $("#go-signup").onclick = () => showAuth("signup");
+      $("#go-reset").onclick = () => showAuth("reset");
+    }
+    $("#auth-submit").onclick = async () => {
+      const email = $("#auth-email").value.trim();
+      const password = $("#auth-password")?.value || "";
+      const displayName = $("#auth-name")?.value.trim() || "دانش‌آموز";
+      if (!email) return showMessage("لطفاً ایمیل سرپرست را وارد کن.");
+      const button = $("#auth-submit");
+      button.disabled = true;
+      button.textContent = "لطفاً صبر کن…";
+      try {
+        if (signup) {
+          if (displayName.length < 2)
+            throw new Error("نام نمایشی باید حداقل ۲ حرف داشته باشد.");
+          if (password.length < 8)
+            throw new Error("رمز عبور باید حداقل ۸ کاراکتر باشد.");
+          const { data, error } = await supabaseClient.auth.signUp({
+            email,
+            password,
+            options: {
+              data: { display_name: displayName, role: "student" },
+              emailRedirectTo: window.location.origin,
+            },
+          });
+          if (error) throw error;
+          localStorage.setItem("riazi-yar-display-name", displayName);
+          if (data.session) {
+            user = data.user;
+            await afterLogin();
+          } else
+            showAuth(
+              "signin",
+              "حساب ساخته شد. لطفاً ایمیل سرپرست را بررسی و تأیید کنید؛ سپس وارد شوید.",
+            );
+        } else if (reset) {
+          const { error } = await supabaseClient.auth.resetPasswordForEmail(
+            email,
+            { redirectTo: window.location.origin },
+          );
+          if (error) throw error;
+          showAuth(
+            "signin",
+            "اگر این ایمیل در سامانه ثبت شده باشد، لینک بازیابی برای آن ارسال می‌شود.",
+          );
+        } else {
+          if (!password) throw new Error("رمز عبور را وارد کن.");
+          const { data, error } = await supabaseClient.auth.signInWithPassword({
+            email,
+            password,
+          });
+          if (error) throw error;
+          user = data.user;
+          await afterLogin();
+        }
+      } catch (e) {
+        showMessage(friendlyAuthError(e.message), "error");
+        button.disabled = false;
+        button.textContent = signup
+          ? "ساخت حساب"
+          : reset
+            ? "ارسال لینک بازیابی"
+            : "ورود";
+      }
+    };
+  }
+  function friendlyAuthError(message) {
+    if (/Invalid login credentials/i.test(message))
+      return "ایمیل یا رمز عبور درست نیست.";
+    if (/User already registered/i.test(message))
+      return "این ایمیل قبلاً ثبت‌نام کرده است؛ از بخش ورود استفاده کن.";
+    if (/Password should be at least/i.test(message))
+      return "رمز عبور باید حداقل ۸ کاراکتر باشد.";
+    return message || "عملیات انجام نشد. تنظیمات Supabase را بررسی کن.";
+  }
+  function showAccount() {
+    const email = user?.email || "";
+    openModal(
+      `<div class="eyebrow">حساب کاربری</div><h2>خوش برگشتی! 👋</h2><p>حساب واردشده: <b dir="ltr">${escapeHtml(email)}</b></p><p>پیشرفت این حساب پس از ورود از Supabase بارگذاری و همگام‌سازی می‌شود.</p><button class="btn btn-primary" id="logout-button">خروج از حساب</button>`,
+    );
+    $("#logout-button").onclick = async () => {
+      const { error } = await supabaseClient.auth.signOut();
+      if (error) return showMessage(error.message, "error");
+      user = null;
+      state = emptyState();
+      localStorage.setItem(STORE, JSON.stringify(state));
+      renderStats();
+      $("#account-button").textContent = "ورود / ثبت‌نام";
+      setConnection("Supabase آماده است", true);
+      closeModal();
+    };
+  }
+  async function afterLogin() {
+    $("#account-button").textContent = "حساب من";
+    setConnection("متصل به حساب", true);
+    await loadRemoteProgress();
+    closeModal();
   }
   async function loadRemoteProgress() {
-    const {data,error} = await supabase.from("student_progress").select("points,lessons,badges,completed_topics").eq("user_id",user.id).maybeSingle();
-    if (error) { console.warn(error.message); return; }
+    if (!supabaseClient || !user) return;
+    const { data, error } = await supabaseClient
+      .from("student_progress")
+      .select("points,lessons,badges,completed_topics")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    if (error) {
+      console.warn("خواندن پیشرفت:", error.message);
+      return;
+    }
     if (data) {
-      state = {points:data.points||0,lessons:data.lessons||0,badges:data.badges||[],done:data.completed_topics||[]};
-      localStorage.setItem(STORE,JSON.stringify(state)); renderStats();
+      state = {
+        points: data.points || 0,
+        lessons: data.lessons || 0,
+        badges: data.badges || [],
+        done: data.completed_topics || [],
+      };
+      localStorage.setItem(STORE, JSON.stringify(state));
+      renderStats();
+    } else {
+      await syncProgressNow();
     }
   }
-  let syncTimer;
-  async function syncProgress() {
-    clearTimeout(syncTimer);
-    syncTimer = setTimeout(async () => {
-      const payload = {user_id:user.id,points:state.points,lessons:state.lessons,badges:state.badges,completed_topics:state.done,updated_at:new Date().toISOString()};
-      const {error} = await supabase.from("student_progress").upsert(payload,{onConflict:"user_id"});
-      if(error) console.warn("ذخیره پیشرفت انجام نشد:",error.message);
-    },500);
+  async function syncProgressNow() {
+    if (!supabaseClient || !user) return;
+    const payload = {
+      user_id: user.id,
+      points: state.points,
+      lessons: state.lessons,
+      badges: state.badges,
+      completed_topics: state.done,
+      updated_at: new Date().toISOString(),
+    };
+    const { error } = await supabaseClient
+      .from("student_progress")
+      .upsert(payload, { onConflict: "user_id" });
+    if (error) {
+      console.warn("ذخیره پیشرفت انجام نشد:", error.message);
+      return false;
+    }
+    return true;
   }
-  renderStats(); initSupabase();
+  function saveState() {
+    localStorage.setItem(STORE, JSON.stringify(state));
+    renderStats();
+    if (supabaseClient && user) {
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => syncProgressNow(), 500);
+    }
+  }
+  async function initSupabase() {
+    const cfg = window.RIAZI_CONFIG || {};
+    if (
+      !cfg.SUPABASE_URL ||
+      !cfg.SUPABASE_ANON_KEY ||
+      !window.supabase?.createClient
+    ) {
+      setConnection("حالت آزمایشی", false);
+      $("#account-button").disabled = true;
+      return;
+    }
+    try {
+      const projectUrl = cfg.SUPABASE_URL.replace(/\/+$/, "").replace(
+        /\/rest\/v1$/,
+        "",
+      );
+      supabaseClient = window.supabase.createClient(
+        projectUrl,
+        cfg.SUPABASE_ANON_KEY,
+      );
+      const { data, error } = await supabaseClient.auth.getSession();
+      if (error) throw error;
+      user = data.session?.user || null;
+      setConnection(user ? "متصل به حساب" : "Supabase آماده است", true);
+      $("#account-button").textContent = user ? "حساب من" : "ورود / ثبت‌نام";
+      if (user) await loadRemoteProgress();
+      supabaseClient.auth.onAuthStateChange(async (event, session) => {
+        user = session?.user || null;
+        if (user) {
+          $("#account-button").textContent = "حساب من";
+          if (event === "PASSWORD_RECOVERY") showPasswordUpdate();
+          else if (event === "SIGNED_IN") {
+            setConnection("متصل به حساب", true);
+            await loadRemoteProgress();
+          }
+        } else {
+          $("#account-button").textContent = "ورود / ثبت‌نام";
+          setConnection("Supabase آماده است", true);
+        }
+      });
+    } catch (e) {
+      console.error("Supabase init:", e);
+      setConnection("خطا در اتصال", false);
+    }
+  }
+  function showPasswordUpdate() {
+    openModal(
+      `<div class="eyebrow">امنیت حساب</div><h2>انتخاب رمز عبور جدید</h2><label for="new-password">رمز عبور جدید</label><input class="field" id="new-password" type="password" minlength="8" placeholder="حداقل ۸ کاراکتر"><button class="btn btn-primary" id="update-password">ذخیره رمز جدید</button><div id="auth-message" class="auth-message"></div>`,
+    );
+    $("#update-password").onclick = async () => {
+      const password = $("#new-password").value;
+      if (password.length < 8)
+        return showMessage("رمز عبور باید حداقل ۸ کاراکتر باشد.");
+      const { error } = await supabaseClient.auth.updateUser({ password });
+      if (error) return showMessage(error.message, "error");
+      showAuth(
+        "signin",
+        "رمز عبور با موفقیت تغییر کرد. حالا با رمز جدید وارد شو.",
+      );
+    };
+  }
+  renderStats();
+  initSupabase();
 })();
