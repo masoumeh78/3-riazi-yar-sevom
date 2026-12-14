@@ -6,6 +6,7 @@
     profileControl = $("#profile-control"),
     profileMenu = $("#profile-menu"),
     learnPage = $("#learn-page"),
+    unitNavigation = $("#unit-navigation"),
     courseContent = $("#course-content");
   const STORE = "riazi-yar-sevom-progress-v1";
   let supabaseClient = null,
@@ -146,62 +147,721 @@
     tables: "نشانه‌گیری جدول ضرب",
     shop: "فروشگاه ریاضی",
   };
-  const units = {
-    fractions: {
+  const video = (title) => ["video", title];
+  const exercise = (title) => ["exercise", title];
+  const article = (title) => ["article", title];
+  const units = [
+    {
       number: 1,
-      title: "دنیای کسرها",
-      icon: "🍕",
-      description:
-        "با قسمت‌های مساوی آشنا می‌شوی، کسرها را می‌خوانی و یاد می‌گیری آن‌ها را با هم مقایسه کنی.",
-      activities: [
+      title: "آشنایی با ضرب",
+      quizAfter: [4, 9, 12],
+      groups: [
         {
-          id: "fractions",
-          name: "درس تعاملی کسرها",
-          type: "آموزش",
-          icon: "د",
+          title: "ضرب به کمک گروه‌های برابر",
+          activities: [
+            video("گروه‌های برابر"),
+            exercise("گروه‌های برابر"),
+            video("آشنایی با ضرب"),
+            exercise("درک ضرب با گروه‌های برابر"),
+            video("ضرب به شکل جمع تکراری"),
+            exercise("پیوند جمع تکراری با ضرب"),
+          ],
         },
-        { id: "pizza", name: "پیتزای کسری", type: "تمرین", icon: "🍕" },
+        {
+          title: "ضرب روی محور اعداد",
+          activities: [
+            video("ضرب روی محور اعداد"),
+            exercise("نمایش ضرب روی محور اعداد"),
+          ],
+        },
+        {
+          title: "ضرب با دسته‌های اشیا",
+          activities: [
+            video("ضرب به شکل گروه‌های برابر"),
+            exercise("درک ضرب با دسته‌های اشیا"),
+            exercise("ضرب با دسته‌های اشیا"),
+            video("روش‌های دیگر ضرب"),
+          ],
+        },
+        {
+          title: "ضرب با چیدمان ردیفی",
+          activities: [
+            video("ضرب با چیدمان ردیفی"),
+            exercise("درک ضرب با چیدمان ردیفی"),
+            exercise("ضرب با چیدمان ردیفی"),
+          ],
+        },
+        {
+          title: "کاربرد ضرب در مسئله‌ها",
+          activities: [
+            video("ضرب در زندگی روزمره"),
+            exercise("کاربرد ضرب در مسئله‌ها"),
+          ],
+        },
+        {
+          title: "خاصیت جابه‌جایی ضرب",
+          activities: [
+            video("خاصیت جابه‌جایی ضرب"),
+            exercise("نمایش خاصیت جابه‌جایی ضرب"),
+            exercise("درک خاصیت جابه‌جایی ضرب"),
+            exercise("خاصیت جابه‌جایی ضرب"),
+            article("پرسش‌های رایج درباره‌ی آشنایی با ضرب"),
+          ],
+        },
       ],
-      skills: [
-        "تقسیم به قسمت‌های مساوی",
-        "شناخت صورت و مخرج کسر",
-        "مقایسه‌ی کسرها با مخرج برابر",
-      ],
-      lesson: "درس ۱ · کسرها",
     },
-    multiply: {
+    {
       number: 2,
-      title: "سیاره‌ی ضرب",
-      icon: "🚀",
-      description:
-        "با گروه‌های مساوی و جمع تکراری، مفهوم ضرب را می‌آموزی و آن را در مسئله‌های ساده به کار می‌بری.",
-      activities: [
+      title: "ضرب یک‌رقمی",
+      quizAfter: [4, 10, 12, 15],
+      groups: [
         {
-          id: "multiply",
-          name: "درس تعاملی ضرب",
-          type: "آموزش",
-          icon: "د",
+          title: "ضرب در صفر یا یک",
+          activities: [exercise("ضرب در صفر یا یک")],
         },
         {
-          id: "tables",
-          name: "نشانه‌گیری جدول ضرب",
-          type: "تمرین",
-          icon: "🎯",
+          title: "ضرب در ۲ یا ۴",
+          activities: [
+            exercise("ضرب در ۲"),
+            exercise("ضرب در ۴"),
+            exercise("ضرب در ۲ و ۴"),
+          ],
         },
-        { id: "shop", name: "فروشگاه ریاضی", type: "تمرین", icon: "🛍️" },
+        {
+          title: "ضرب در ۵ یا ۱۰",
+          activities: [
+            exercise("ضرب در ۵"),
+            exercise("ضرب در ۱۰"),
+            exercise("ضرب در ۵ و ۱۰"),
+          ],
+        },
+        {
+          title: "ضرب در ۳ یا ۶",
+          activities: [
+            exercise("ضرب در ۳"),
+            exercise("ضرب در ۶"),
+            exercise("ضرب در ۳ و ۶"),
+          ],
+        },
+        {
+          title: "خاصیت توزیع‌پذیری",
+          activities: [
+            video("خاصیت توزیع‌پذیری در ضرب"),
+            video("ویژگی‌ها و الگوهای ضرب"),
+            exercise("نمایش خاصیت توزیع‌پذیری"),
+            exercise("خاصیت توزیع‌پذیری"),
+          ],
+        },
+        {
+          title: "ضرب در ۷، ۸ یا ۹",
+          activities: [
+            exercise("ضرب در ۷"),
+            exercise("ضرب در ۸"),
+            exercise("ضرب در ۹"),
+          ],
+        },
+        {
+          title: "ضرب یک‌رقمی",
+          activities: [
+            exercise("ضرب پایه"),
+            article("پرسش‌های رایج درباره‌ی ضرب یک‌رقمی"),
+          ],
+        },
       ],
-      skills: [
-        "گروه‌های مساوی و ضرب",
-        "ضرب به شکل جمع تکراری",
-        "حل مسئله‌های ساده‌ی ضرب",
-      ],
-      lesson: "درس ۱ · ضرب",
     },
-  };
-  const unitRoutes = {
-    fractions: "/learn/fractions",
-    multiply: "/learn/multiplication",
-  };
+    {
+      number: 3,
+      title: "جمع، تفریق و تخمین",
+      quizAfter: [3, 9, 14, 16],
+      groups: [
+        {
+          title: "گرد کردن به نزدیک‌ترین ۱۰ یا ۱۰۰",
+          activities: [
+            video("گرد کردن به نزدیک‌ترین ۱۰ روی محور اعداد"),
+            video("گرد کردن به نزدیک‌ترین ۱۰۰ روی محور اعداد"),
+            exercise("گرد کردن به نزدیک‌ترین ۱۰ یا ۱۰۰ روی محور اعداد"),
+            video("گرد کردن به نزدیک‌ترین ۱۰ و ۱۰۰"),
+            exercise("گرد کردن به نزدیک‌ترین ۱۰ یا ۱۰۰"),
+            exercise("چالش گرد کردن به نزدیک‌ترین ۱۰ یا ۱۰۰"),
+          ],
+        },
+        {
+          title: "تخمین جمع عددهای چندرقمی",
+          activities: [
+            video("تخمین جمع عددهای چندرقمی"),
+            exercise("تخمین جمع عددهای چندرقمی"),
+          ],
+        },
+        {
+          title: "روش‌های جمع عددهای دو و سه‌رقمی",
+          activities: [
+            video("باز کردن عددهای سه‌رقمی برای جمع"),
+            exercise("باز کردن عددهای سه‌رقمی برای جمع"),
+            video("جمع با دسته‌های ۱۰تایی و ۱۰۰تایی"),
+            exercise("جمع با دسته‌های ۱۰تایی و ۱۰۰تایی"),
+            video("جمع و تفریق روی محور اعداد"),
+            exercise("جمع روی محور اعداد"),
+            exercise("انتخاب روش برای جمع تا ۱۰۰۰"),
+          ],
+        },
+        {
+          title: "جمع با انتقال تا ۱۰۰۰",
+          activities: [
+            video("جمع عددهای سه‌رقمی با ارزش مکانی: بخش اول"),
+            video("جمع عددهای سه‌رقمی با ارزش مکانی: بخش دوم"),
+            video("جمع عددهای سه‌رقمی"),
+            exercise("جمع تا ۱۰۰۰"),
+          ],
+        },
+        {
+          title: "تخمین تفریق عددهای چندرقمی",
+          activities: [
+            video("تخمین تفریق عددهای چندرقمی"),
+            exercise("تخمین تفریق عددهای چندرقمی"),
+          ],
+        },
+        {
+          title: "روش‌های تفریق عددهای دو و سه‌رقمی",
+          activities: [
+            video("تفریق با باز کردن عددها"),
+            exercise("باز کردن عددهای سه‌رقمی برای تفریق"),
+            video("جمع و تفریق روی محور اعداد"),
+            exercise("تفریق روی محور اعداد"),
+            video("روش‌های تفریق عددهای سه‌رقمی"),
+            exercise("انتخاب روش برای تفریق تا ۱۰۰۰"),
+          ],
+        },
+        {
+          title: "تفریق با انتقال تا ۱۰۰۰",
+          activities: [
+            video("نمونه‌ی تفریق عدد سه‌رقمی با انتقال"),
+            video("تفریق عدد سه‌رقمی با انتقال"),
+            video("نمونه‌ی تفریق عدد سه‌رقمی با دو بار انتقال"),
+            video("نمونه‌ی تفریق عدد سه‌رقمی با انتقال از صفر"),
+            exercise("تفریق تا ۱۰۰۰"),
+          ],
+        },
+        {
+          title: "پیدا کردن عدد گمشده در جمع و تفریق",
+          activities: [
+            video("پیدا کردن عدد گمشده در جمع سه‌رقمی تا ۱۰۰۰"),
+            video("پیدا کردن عدد گمشده در تفریق سه‌رقمی تا ۱۰۰۰"),
+            exercise("پیدا کردن عدد گمشده در جمع و تفریق تا ۱۰۰۰"),
+          ],
+        },
+        {
+          title: "مسئله‌های جمع و تفریق",
+          activities: [
+            video("مسئله‌های جمع سه‌رقمی"),
+            video("مسئله‌های تفریق سه‌رقمی"),
+            exercise("مسئله‌های جمع و تفریق تا ۱۰۰۰"),
+            article("پرسش‌های رایج درباره‌ی جمع، تفریق و تخمین"),
+          ],
+        },
+      ],
+    },
+    {
+      number: 4,
+      title: "آشنایی با تقسیم",
+      quizAfter: [4, 8, 11, 15, 18],
+      groups: [
+        {
+          title: "آشنایی با تقسیم",
+          activities: [
+            video("تقسیم به گروه‌های برابر"),
+            exercise("تقسیم با دسته‌های اشیا"),
+            video("نمایش تقسیم با چیدمان ردیفی"),
+            exercise("تقسیم با چیدمان ردیفی"),
+            exercise("تقسیم با شکل‌ها"),
+          ],
+        },
+        {
+          title: "تقسیم در مسئله‌ها",
+          activities: [
+            video("تقسیم در مسئله‌ها"),
+            exercise("تقسیم در مسئله‌ها"),
+          ],
+        },
+        {
+          title: "پیوند ضرب و تقسیم",
+          activities: [
+            video("پیوند تقسیم با ضرب"),
+            exercise("پیوند تقسیم با ضرب"),
+            exercise("رابطه‌ی عبارت‌های ضرب و تقسیم"),
+            exercise("خانواده‌های عددی"),
+            video("مسئله‌ی ضرب: جای پارک"),
+            video("مسئله‌ی تقسیم: ساختمان مدرسه"),
+            exercise("مسئله‌های تقسیم با کمک ضرب"),
+          ],
+        },
+        {
+          title: "تقسیم بر ۱، ۲ یا ۴",
+          activities: [
+            exercise("تقسیم بر ۱"),
+            exercise("تقسیم بر ۲"),
+            exercise("تقسیم بر ۴"),
+          ],
+        },
+        {
+          title: "تقسیم بر ۵ یا ۱۰",
+          activities: [exercise("تقسیم بر ۵"), exercise("تقسیم بر ۱۰")],
+        },
+        {
+          title: "تقسیم بر ۳ یا ۶",
+          activities: [exercise("تقسیم بر ۳"), exercise("تقسیم بر ۶")],
+        },
+        {
+          title: "تقسیم بر ۷، ۸ یا ۹",
+          activities: [
+            exercise("تقسیم بر ۷"),
+            exercise("تقسیم بر ۸"),
+            exercise("تقسیم بر ۹"),
+          ],
+        },
+        {
+          title: "تقسیم یک‌رقمی",
+          activities: [
+            exercise("تقسیم پایه"),
+            article("پرسش‌های رایج درباره‌ی آشنایی با تقسیم"),
+          ],
+        },
+      ],
+    },
+    {
+      number: 5,
+      title: "آشنایی با کسرها",
+      quizAfter: [3, 5, 10, 12],
+      groups: [
+        {
+          title: "آشنایی با کسرها",
+          activities: [
+            video("آشنایی با کسرها"),
+            video("بریدن شکل‌ها به قسمت‌های برابر"),
+            exercise("بریدن شکل‌ها به قسمت‌های برابر"),
+            video("مسئله‌ی کسرهای واحد"),
+            exercise("شناخت کسرهای واحد"),
+          ],
+        },
+        {
+          title: "کسرها در مسئله‌ها",
+          activities: [
+            video("کسرها در مسئله‌ها"),
+            exercise("کسرها در مسئله‌ها"),
+          ],
+        },
+        {
+          title: "معنای کسرها",
+          activities: [
+            video("شناخت صورت و مخرج"),
+            video("شناخت کسرها"),
+            exercise("شناخت کسرها"),
+            video("شناخت کسرهای بزرگ‌تر از یک"),
+            exercise("شناخت کسرهای بزرگ‌تر از یک"),
+          ],
+        },
+        {
+          title: "کسرها روی محور اعداد",
+          activities: [
+            video("پیوند محور اعداد با نوارهای کسری"),
+            exercise("پیوند محور اعداد با نوارهای کسری"),
+            video("کسرها روی محور اعداد"),
+            video("ابزار نمایش کسرها روی محور اعداد"),
+            exercise("کسرهای واحد روی محور اعداد"),
+            exercise("کسرها روی محور اعداد"),
+            video("پیدا کردن عدد یک روی محور اعداد"),
+            exercise("پیدا کردن عدد یک روی محور اعداد"),
+            video("کسرهای بزرگ‌تر از یک روی محور اعداد"),
+            exercise("کسرهای بزرگ‌تر از یک روی محور اعداد"),
+          ],
+        },
+        {
+          title: "کسرها و عددهای کامل",
+          activities: [
+            video("نمایش عدد یک به شکل کسر"),
+            video("پیوند کسرها با عدد یک"),
+            exercise("پیوند کسرها با عدد یک"),
+            video("عددهای کامل به شکل کسر"),
+            video("نوشتن عددهای کامل به شکل کسر"),
+            exercise("نوشتن عددهای کامل به شکل کسر"),
+            article("پرسش‌های رایج درباره‌ی آشنایی با کسرها"),
+          ],
+        },
+      ],
+    },
+    {
+      number: 6,
+      title: "کسرهای معادل و مقایسه کسرها",
+      quizAfter: [6, 9],
+      groups: [
+        {
+          title: "مقایسه‌ی کسرها",
+          activities: [
+            video("مقایسه‌ی کسرها با نشانه‌های بزرگ‌تر و کوچک‌تر"),
+            video("مقایسه‌ی دیداری کسرها"),
+            exercise("مقایسه‌ی کسرها با شکل"),
+            exercise("مقایسه‌ی کسرها روی محور اعداد"),
+            video("مقایسه‌ی کسرهایی با مخرج برابر"),
+            exercise("مقایسه‌ی کسرهایی با مخرج برابر"),
+            video("مقایسه‌ی کسرهای واحد"),
+            video("مقایسه‌ی کسرهایی با صورت برابر"),
+            exercise("مقایسه‌ی کسرهایی با صورت برابر"),
+            exercise("مقایسه‌ی کسرهایی با صورت یا مخرج برابر"),
+          ],
+        },
+        {
+          title: "مقایسه‌ی کسرهای یک کل نابرابر",
+          activities: [
+            video("مقایسه‌ی کسرهای یک کل نابرابر: بخش اول"),
+            video("مقایسه‌ی کسرهای یک کل نابرابر"),
+            exercise("کسرهای یک کل نابرابر"),
+          ],
+        },
+        {
+          title: "کسرهای معادل",
+          activities: [
+            video("کسرهای معادل با شکل"),
+            video("نمایش کسرهای معادل"),
+            exercise("نمایش کسرهای معادل"),
+            video("کسرهای معادل به شکل دیداری"),
+            video("ساخت کسرهای معادل"),
+            exercise("کسرهای معادل روی محور اعداد"),
+            exercise("کسرهای معادل"),
+            article("پرسش‌های رایج درباره‌ی کسرهای معادل و مقایسه‌ی کسرها"),
+          ],
+        },
+      ],
+    },
+    {
+      number: 7,
+      title: "ادامه ضرب و تقسیم",
+      quizAfter: [3, 6, 8],
+      groups: [
+        {
+          title: "حروف و نشانه‌ها در عبارت‌های ضرب و تقسیم",
+          activities: [
+            video("عددهای نامعلوم در ضرب و تقسیم"),
+            exercise("پیدا کردن عامل گمشده در ضرب یک‌رقمی"),
+            exercise("پیدا کردن مقسوم یا مقسوم‌علیه گمشده"),
+          ],
+        },
+        {
+          title: "مسئله‌های ضرب و تقسیم",
+          activities: [
+            video("مسئله‌ی ضرب: مهمانی نوشابه"),
+            video("مسئله‌ی تقسیم: بلوبری‌ها"),
+            exercise("مسئله‌های ضرب و تقسیم تا ۱۰۰"),
+          ],
+        },
+        {
+          title: "خاصیت شرکت‌پذیری ضرب",
+          activities: [
+            video("خاصیت شرکت‌پذیری ضرب"),
+            video("ویژگی‌های ضرب"),
+            exercise("درک خاصیت شرکت‌پذیری ضرب"),
+            exercise("خاصیت شرکت‌پذیری ضرب"),
+            video("ساده‌کردن ضرب با خاصیت شرکت‌پذیری"),
+            exercise("ضرب عدد دورقمی در عدد یک‌رقمی با خاصیت شرکت‌پذیری"),
+          ],
+        },
+        {
+          title: "ضرب در ده‌تایی‌ها",
+          activities: [
+            video("ضرب در مضرب‌های ۱۰"),
+            exercise("ضرب در ده‌تایی‌ها"),
+            video("مسئله‌ی ضرب در ده‌تایی‌ها"),
+            exercise("مسئله‌های ضرب در ده‌تایی‌ها"),
+            article("پرسش‌های رایج درباره‌ی ادامه‌ی ضرب و تقسیم"),
+          ],
+        },
+      ],
+    },
+    {
+      number: 8,
+      title: "الگوهای حسابی و حل مسئله",
+      quizAfter: [4, 8],
+      groups: [
+        {
+          title: "عبارت‌های دورحله‌ای",
+          activities: [
+            video("ترتیب انجام عمل‌ها در عبارت‌های دورحله‌ای"),
+            exercise("حل عبارت‌های دورحله‌ای"),
+          ],
+        },
+        {
+          title: "مسئله‌های تخمین دورحله‌ای",
+          activities: [
+            video("مسئله‌های تخمین دورحله‌ای"),
+            exercise("مسئله‌های تخمین دورحله‌ای"),
+          ],
+        },
+        {
+          title: "مسئله‌های یک‌حله‌ای و دورحله‌ای",
+          activities: [
+            video("نوشتن عبارت برای مسئله‌های دورحله‌ای"),
+            exercise("نمایش مسئله‌های دورحله‌ای با عبارت"),
+            video("مسئله‌ی دورحله‌ای: شکلات"),
+            video("مسئله‌ی دورحله‌ای: دویدن"),
+            video("مسئله‌ی دورحله‌ای: سینما"),
+            exercise("مسئله‌های دورحله‌ای"),
+          ],
+        },
+        {
+          title: "الگوهای حسابی",
+          activities: [
+            video("پیدا کردن الگو در عددها"),
+            video("شناخت الگوهای عددی"),
+            exercise("الگوهای ریاضی"),
+            video("آشنایی با عددهای زوج و فرد"),
+            video("الگوهای ضرب با عددهای زوج و فرد"),
+            exercise("الگوهای عددهای زوج و فرد"),
+            video("الگوها در جدول صدتایی"),
+            exercise("الگوها در جدول صدتایی"),
+            video("الگوها در جدول ضرب"),
+            exercise("الگوها در جدول ضرب"),
+            article("پرسش‌های رایج درباره‌ی الگوهای حسابی و حل مسئله"),
+          ],
+        },
+      ],
+    },
+    {
+      number: 9,
+      title: "چهارضلعی‌ها",
+      quizAfter: [],
+      groups: [
+        {
+          title: "چهارضلعی‌ها",
+          activities: [
+            video("آشنایی با چهارضلعی‌ها"),
+            article("شناخت چهارضلعی‌ها"),
+            article("زاویه‌های راست در شکل‌ها"),
+            exercise("شناخت چهارضلعی‌ها"),
+            exercise("بررسی چهارضلعی‌ها"),
+            exercise("دسته‌بندی چهارضلعی‌ها"),
+            article("پرسش‌های رایج درباره‌ی چهارضلعی‌ها"),
+          ],
+        },
+      ],
+    },
+    {
+      number: 10,
+      title: "مساحت",
+      quizAfter: [4, 6, 9, 13],
+      groups: [
+        {
+          title: "آشنایی با مساحت",
+          activities: [exercise("درک مساحت")],
+        },
+        {
+          title: "شمردن مربع‌های واحد برای پیدا کردن مساحت",
+          activities: [
+            video("آشنایی با مساحت و مربع‌های واحد"),
+            video("اندازه‌گیری مستطیل‌ها با مربع‌های واحد گوناگون"),
+            exercise("پیدا کردن مساحت با شمردن مربع‌های واحد"),
+            exercise("مقایسه‌ی مساحت با مربع‌های واحد"),
+            video("ساخت مستطیل با مساحت مشخص: بخش اول"),
+            video("ساخت مستطیل با مساحت مشخص: بخش دوم"),
+            exercise("ساخت مستطیل با مساحت مشخص"),
+          ],
+        },
+        {
+          title: "آشنایی با فرمول مساحت",
+          activities: [
+            video("شمردن مربع‌های واحد برای رسیدن به فرمول مساحت"),
+            video("رسیدن از مربع‌های واحد به فرمول مساحت"),
+            video("مساحت مستطیل‌های نیمه‌پوشیده"),
+            exercise("مساحت مستطیل‌های نیمه‌پوشیده"),
+            exercise("رسیدن از مربع‌های واحد به فرمول مساحت"),
+          ],
+        },
+        {
+          title: "ضرب برای پیدا کردن مساحت",
+          activities: [
+            video("شمردن مربع‌های واحد برای رسیدن به فرمول مساحت"),
+            exercise("مساحت مستطیل‌ها"),
+            video("پیدا کردن طول ضلع با داشتن مساحت"),
+            exercise("پیدا کردن طول ضلع با داشتن مساحت"),
+            video("مقایسه‌ی مساحت زمین‌ها"),
+            exercise("مقایسه‌ی مساحت‌ها با ضرب"),
+            article("مرور مساحت مستطیل‌ها"),
+          ],
+        },
+        {
+          title: "مساحت و خاصیت توزیع‌پذیری",
+          activities: [
+            video("مساحت و خاصیت توزیع‌پذیری"),
+            exercise("نمایش مساحت با خاصیت توزیع‌پذیری"),
+            exercise("حل مسئله‌ی مساحت با خاصیت توزیع‌پذیری"),
+          ],
+        },
+        {
+          title: "تقسیم شکل‌ها برای پیدا کردن مساحت",
+          activities: [
+            video("تقسیم شکل‌ها برای پیدا کردن مساحت با شبکه"),
+            exercise("درک تقسیم شکل‌ها برای پیدا کردن مساحت"),
+            video("تقسیم شکل‌ها برای پیدا کردن مساحت با جمع"),
+            video("تقسیم شکل‌ها برای پیدا کردن مساحت با تفریق"),
+            exercise("تقسیم شکل‌ها برای پیدا کردن مساحت"),
+            article("پرسش‌های رایج درباره‌ی مساحت"),
+          ],
+        },
+      ],
+    },
+    {
+      number: 11,
+      title: "محیط",
+      quizAfter: [5, 8],
+      groups: [
+        {
+          title: "محیط",
+          activities: [
+            video("آشنایی با محیط"),
+            video("محیط یک شکل"),
+            article("پیدا کردن محیط با شمردن مربع‌های واحد"),
+            exercise("پیدا کردن محیط با شمردن واحدها"),
+            exercise("پیدا کردن محیط با داشتن طول ضلع‌ها"),
+            article("مرور محیط"),
+          ],
+        },
+        {
+          title: "محیط چندضلعی‌ها با ضلع نامعلوم",
+          activities: [
+            video("پیدا کردن محیط با داشتن طول یک ضلع نامعلوم"),
+            exercise("پیدا کردن محیط با داشتن طول یک ضلع نامعلوم"),
+            video("پیدا کردن طول ضلع نامعلوم با داشتن محیط"),
+            exercise("پیدا کردن طول ضلع نامعلوم با داشتن محیط"),
+          ],
+        },
+        {
+          title: "مسئله‌های محیط",
+          activities: [
+            video("مسئله‌ی محیط: میزها"),
+            video("مسئله‌ی محیط: پیست اسکیت"),
+            exercise("مسئله‌های محیط"),
+          ],
+        },
+        {
+          title: "مقایسه‌ی مساحت و محیط",
+          activities: [
+            exercise("مسئله‌های مساحت و محیط"),
+            video("مقایسه‌ی مساحت‌ها و محیط‌های مستطیل‌ها"),
+            exercise("مقایسه‌ی مساحت و محیط"),
+            exercise("مسئله‌های مساحت و محیط"),
+            article("پرسش‌های رایج درباره‌ی محیط"),
+          ],
+        },
+      ],
+    },
+    {
+      number: 12,
+      title: "زمان",
+      quizAfter: [3, 5],
+      groups: [
+        {
+          title: "زمان روی محور اعداد",
+          activities: [
+            video("خواندن زمان با محور اعداد"),
+            exercise("خواندن زمان روی محور اعداد"),
+            exercise("مسئله‌های زمان با محور اعداد"),
+          ],
+        },
+        {
+          title: "خواندن ساعت",
+          activities: [
+            video("خواندن ساعت تا نزدیک‌ترین دقیقه با ساعت نشانه‌دار"),
+            video("خواندن ساعت تا نزدیک‌ترین دقیقه با ساعت بی‌نشانه"),
+            exercise("خواندن ساعت تا نزدیک‌ترین دقیقه"),
+            article("مرور خواندن ساعت"),
+          ],
+        },
+        {
+          title: "گذشت زمان",
+          activities: [
+            video("نمونه‌ی اختلاف زمان"),
+            exercise("اختلاف زمان تا ۶۰ دقیقه"),
+            video("مسئله‌ی زمان: زمان سفر"),
+            video("مسئله‌ی زمان: جورچین"),
+            exercise("مسئله‌های خواندن ساعت در یک ساعت"),
+            article("پرسش‌های رایج درباره‌ی زمان"),
+          ],
+        },
+      ],
+    },
+    {
+      number: 13,
+      title: "اندازه‌گیری",
+      quizAfter: [2, 4],
+      groups: [
+        {
+          title: "جرم",
+          activities: [
+            video("آشنایی با جرم: گرم و کیلوگرم"),
+            exercise("تخمین جرم با گرم و کیلوگرم"),
+            video("مسئله‌های جرم"),
+            exercise("مسئله‌های جرم"),
+          ],
+        },
+        {
+          title: "گنجایش",
+          activities: [
+            video("آشنایی با گنجایش: لیتر"),
+            exercise("تخمین گنجایش با میلی‌لیتر و لیتر"),
+            video("مسئله‌های گنجایش"),
+            exercise("مسئله‌های گنجایش"),
+            article("پرسش‌های رایج درباره‌ی اندازه‌گیری"),
+          ],
+        },
+      ],
+    },
+    {
+      number: 14,
+      title: "نمایش و تفسیر داده‌ها",
+      quizAfter: [3, 6, 9],
+      groups: [
+        {
+          title: "نمودار تصویری",
+          activities: [
+            video("ساخت نمودار تصویری و ستونی"),
+            article("ساخت نمودار تصویری"),
+            exercise("ساخت نمودار تصویری با بیش از یک تصویر"),
+            video("حل مسئله با نمودار تصویری"),
+            article("خواندن نمودار تصویری"),
+            exercise("خواندن نمودار تصویری"),
+            video("تفسیر نمودار تصویری: رنگ"),
+            video("تفسیر نمودار تصویری: دفتر"),
+            article("خواندن چندمرحله‌ای نمودار تصویری"),
+            exercise("خواندن نمودار تصویری در چند گام"),
+          ],
+        },
+        {
+          title: "نمودار ستونی",
+          activities: [
+            video("ساخت نمودار تصویری و ستونی"),
+            article("ساخت نمودار ستونی"),
+            exercise("ساخت نمودار ستونی"),
+            video("خواندن نمودار ستونی: فیلم‌ها"),
+            article("خواندن نمودار ستونی"),
+            exercise("خواندن نمودار ستونی"),
+            video("تفسیر نمودار ستونی: رنگ‌ها"),
+            article("خواندن چندمرحله‌ای نمودار ستونی"),
+            exercise("خواندن نمودار ستونی در دو گام"),
+          ],
+        },
+        {
+          title: "نمودار خطی با کسرها",
+          activities: [
+            video("اندازه‌گیری طول تا نزدیک‌ترین یک‌چهارم واحد"),
+            exercise("اندازه‌گیری طول تا نزدیک‌ترین یک‌چهارم واحد"),
+            video("نمایش داده‌ها روی نمودار خطی"),
+            exercise("نمایش داده‌ها روی نمودار خطی"),
+            video("تفسیر نمودار خطی با کسرها"),
+            exercise("خواندن داده‌های کسری در نمودار خطی"),
+            article("مرور نمودارهای خطی"),
+            article("پرسش‌های رایج درباره‌ی نمایش و تفسیر داده‌ها"),
+          ],
+        },
+      ],
+    },
+  ];
   const achievementStatuses = [
     {
       id: "mastered",
@@ -238,39 +898,22 @@
       id: "quiz",
       label: "آزمونک",
       icon: "/assets/status/lightning.svg",
-      tooltipTitle: "آزمونک ۱: ۵ سؤال",
       tooltipDescription:
-        "آنچه یاد گرفته‌ای را تمرین کن و مهارت‌هایت را تقویت کن!",
-      explanation: "نشان‌دهنده‌ی نوع ارزیابی آزمونک است؛ نتیجه جداگانه ثبت می‌شود.",
+        "آنچه یاد گرفته‌ای را به یاد بیاور و تمرین کن.",
+      explanation: "برای سنجیدن آموخته‌های این بخش.",
     },
     {
       id: "unit-test",
       label: "آزمون پایانی",
       icon: "/assets/status/star.svg",
-      tooltipTitle: "آزمون پایانی واحد: ۱۲ سؤال",
-      tooltipDescription: "مهارت‌های این واحد را تقویت کن.",
-      explanation: "نشان‌دهنده‌ی نوع ارزیابی پایانی است؛ نتیجه جداگانه ثبت می‌شود.",
+      tooltipDescription: "آموخته‌های این واحد را مرور کن.",
+      explanation: "برای سنجیدن آموخته‌های این واحد.",
     },
   ];
   const statusLabels = Object.fromEntries(
     achievementStatuses.map(({ id, label }) => [id, label]),
   );
 
-  function currentUnitId() {
-    const path = location.pathname.replace(/\/+$/, "") || "/";
-    const unitEntry = Object.entries(unitRoutes).find(
-      ([, route]) => route === path,
-    );
-    if (unitEntry) return unitEntry[0];
-
-    const unitId = new URLSearchParams(location.search).get("unit");
-    if (unitId && unitRoutes[unitId]) {
-      history.replaceState(null, "", unitRoutes[unitId]);
-      return unitId;
-    }
-
-    return null;
-  }
   function getActivityStatus(activityId) {
     if (!state.done.includes(activityId)) return "not-started";
     return state.badges.includes(activityId) ? "proficient" : "attempted";
@@ -283,8 +926,12 @@
     );
     return allProficient ? "proficient" : "attempted";
   }
-  function getUnitStatus(unitId) {
-    return getAggregateStatus(units[unitId].activities.map(({ id }) => id));
+  function getUnitExercises(unit) {
+    return unit.groups.flatMap(({ activities }) =>
+      activities
+        .filter(([type]) => type === "exercise")
+        .map(([, title]) => title),
+    );
   }
   function renderStatusIndicator(status) {
     if (status === "quiz" || status === "unit-test") {
@@ -319,114 +966,164 @@
         .join("")}</div>
     </section>`;
   }
-  function renderCourseContent(unitId = currentUnitId()) {
-    if (!unitId) {
-      const activityIds = Object.values(units).flatMap((unit) =>
-        unit.activities.map(({ id }) => id),
-      );
-      const overallStatus = getAggregateStatus(activityIds);
-      courseContent.innerHTML = `<header class="learn-page-heading">
-        <span class="eyebrow">یادگیری ریاضی</span>
-        <h1>ریاضی سوم دبستان</h1>
-        <p>یک واحد را انتخاب کن تا با مسیر یادگیری آن آشنا شوی.</p>
-      </header>
-      ${renderStatusLegend()}
-      <section class="overall-status" aria-labelledby="overall-status-title">
-        <div>
-          <h2 id="overall-status-title">وضعیت کلی ریاضی</h2>
-          <p>بر پایه‌ی فعالیت‌های ثبت‌شده در همه‌ی واحدهای موجود</p>
-        </div>
-        <div class="overall-status-value">
-          ${renderStatusIndicator(overallStatus)}
-          <strong>${statusLabels[overallStatus]}</strong>
-        </div>
-      </section>
-      <div class="unit-card-list">${Object.entries(units)
-        .map(
-          ([id, unit]) => `<a class="unit-card-link" data-unit="${id}" href="${unitRoutes[id]}">
-            <span class="unit-card-number">${fa(unit.number)}</span>
-            <span class="unit-card-icon" aria-hidden="true">${unit.icon}</span>
-            <span class="unit-card-copy">
-              <strong>واحد ${fa(unit.number)}: ${unit.title}</strong>
-              <small>${unit.description}</small>
-              <span class="unit-card-status">${renderStatusIndicator(getUnitStatus(id))}<small>وضعیت: ${statusLabels[getUnitStatus(id)]}</small></span>
-            </span>
-            <span class="unit-card-arrow" aria-hidden="true">←</span>
-          </a>`,
-        )
-        .join("")}</div>`;
-      return;
-    }
+  const activityTypeLabels = {
+    video: "فیلم",
+    exercise: "تمرین",
+    article: "مقاله",
+  };
+  const activityTypeSymbols = { video: "▶", exercise: "✎", article: "▤" };
 
-    const unit = units[unitId];
-    const activityStatuses = unit.activities
-      .map((activity) => {
-        const status = getActivityStatus(activity.id);
-        const statusLabel = statusLabels[status];
-        const tooltip = `تمرین: ${activity.name}\n${statusLabel}`;
-        return `<button type="button" class="status-box tooltip-trigger" data-tooltip="${escapeHtml(tooltip)}" aria-label="${escapeHtml(tooltip)}" aria-expanded="false">
-          ${renderStatusIndicator(status)}
-        </button>`;
-      })
-      .join("");
-    const assessments = assessmentTypes
+  function renderStatusBox(status, tooltip) {
+    const safeTooltip = escapeHtml(tooltip);
+    return `<button type="button" class="status-box tooltip-trigger" data-tooltip="${safeTooltip}" aria-label="${safeTooltip}" aria-expanded="false">
+      ${renderStatusIndicator(status)}
+    </button>`;
+  }
+  function renderAssessmentCard(unit, type, number) {
+    const assessment = assessmentTypes.find(({ id }) => id === type);
+    const label =
+      type === "quiz" ? `آزمونک ${fa(number)}` : "آزمون پایانی";
+    const title = `واحد ${fa(unit.number)}: ${label}`;
+    const tooltip = `${title}\n${assessment.tooltipDescription}`;
+    return `<div class="unit-assessment" role="group" aria-label="${escapeHtml(title)}">
+      <span class="activity-type-badge assessment-type">
+        <span aria-hidden="true">${type === "quiz" ? "⚡" : "★"}</span>
+        <span>${assessment.label}</span>
+      </span>
+      <span class="activity-title">${escapeHtml(label)}</span>
+      ${renderStatusBox(type, tooltip)}
+    </div>`;
+  }
+  function renderUnitStatusRow(unit) {
+    const exercises = getUnitExercises(unit);
+    let quizNumber = 0;
+    const boxes = [];
+    exercises.forEach((title, index) => {
+      const exerciseNumber = index + 1;
+      const id = `unit-${unit.number}-exercise-${exerciseNumber}`;
+      const status = getActivityStatus(id);
+      boxes.push(
+        renderStatusBox(
+          status,
+          `تمرین: ${title}\nوضعیت: ${statusLabels[status]}`,
+        ),
+      );
+      if (unit.quizAfter.includes(exerciseNumber)) {
+        quizNumber += 1;
+        boxes.push(
+          renderStatusBox(
+            "quiz",
+            `واحد ${fa(unit.number)}: آزمونک ${fa(quizNumber)}\n${assessmentTypes[0].tooltipDescription}`,
+          ),
+        );
+      }
+    });
+    return `<div class="unit-status-row" role="group" aria-label="وضعیت واحد ${fa(unit.number)}">
+      <strong>واحد ${fa(unit.number)}</strong>
+      <div class="unit-status-track">${boxes.join("")}</div>
+    </div>`;
+  }
+  function renderUnitCard(unit) {
+    let exerciseNumber = 0;
+    let quizNumber = 0;
+    let completedExerciseCount = 0;
+    const content = [];
+
+    unit.groups.forEach((group) => {
+      const activities = group.activities
+        .map(([type, title]) => {
+          let statusBox = "";
+          if (type === "exercise") {
+            exerciseNumber += 1;
+            const id = `unit-${unit.number}-exercise-${exerciseNumber}`;
+            const status = getActivityStatus(id);
+            statusBox = renderStatusBox(
+              status,
+              `تمرین: ${title}\nوضعیت: ${statusLabels[status]}`,
+            );
+            completedExerciseCount += 1;
+          }
+          const symbol = activityTypeSymbols[type];
+          return `<li class="activity-row">
+            <span class="activity-type-badge">
+              <span class="activity-type-symbol" aria-hidden="true">${symbol}</span>
+              <span>${activityTypeLabels[type]}</span>
+            </span>
+            <span class="activity-title">${escapeHtml(title)}</span>
+            ${statusBox}
+          </li>`;
+        })
+        .join("");
+      content.push(`<article class="lesson-card">
+        <h3>${escapeHtml(group.title)}</h3>
+        <ul class="activity-list">${activities}</ul>
+      </article>`);
+
+      while (unit.quizAfter[quizNumber] === completedExerciseCount) {
+        quizNumber += 1;
+        content.push(renderAssessmentCard(unit, "quiz", quizNumber));
+      }
+    });
+
+    content.push(renderAssessmentCard(unit, "unit-test"));
+    return `<article class="unit-card" id="unit-${unit.number}" aria-labelledby="unit-${unit.number}-title">
+      <header class="unit-card-heading">
+        <span class="unit-card-number">${fa(unit.number)}</span>
+        <h2 id="unit-${unit.number}-title">واحد ${fa(unit.number)}: ${escapeHtml(unit.title)}</h2>
+      </header>
+      <div class="unit-content-grid">${content.join("")}</div>
+    </article>`;
+  }
+  function renderCourseContent() {
+    courseContent.innerHTML = `<header class="learn-page-heading">
+      <span class="eyebrow">مسیر یادگیری</span>
+      <h1>ریاضی سوم دبستان</h1>
+      <p>درس‌ها، تمرین‌ها و آزمونک‌های هر واحد را ببین.</p>
+    </header>
+    <section class="unit-status-section" aria-labelledby="unit-status-title">
+      <h2 id="unit-status-title">وضعیت تمرین‌ها و آزمونک‌ها</h2>
+      <div class="unit-status-list">${units.map(renderUnitStatusRow).join("")}</div>
+    </section>
+    ${renderStatusLegend()}
+    <section class="unit-card-list" aria-label="درس‌ها و فعالیت‌های چهارده واحد">
+      ${units.map(renderUnitCard).join("")}
+    </section>`;
+  }
+  function updateUnitNavigation() {
+    if (!unitNavigation) return;
+    unitNavigation.querySelectorAll(".unit-sidebar-link").forEach((link) => {
+      if (link.getAttribute("href") === location.hash) {
+        link.setAttribute("aria-current", "location");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    });
+  }
+  function renderUnitNavigation() {
+    if (!unitNavigation) return;
+    unitNavigation.innerHTML = units
       .map(
-        (assessment) => {
-          const tooltip = `${assessment.tooltipTitle}\n${assessment.tooltipDescription}`;
-          return `<button type="button" class="status-box tooltip-trigger" data-tooltip="${escapeHtml(tooltip)}" aria-label="${escapeHtml(tooltip)}" aria-expanded="false">
-          ${renderStatusIndicator(assessment.id)}
-        </button>`;
-        },
+        (unit) => `<a class="unit-sidebar-link" id="unit-nav-${unit.number}" href="#unit-${unit.number}">
+          <span class="unit-sidebar-number">${fa(unit.number)}</span>
+          <span>${escapeHtml(unit.title)}</span>
+        </a>`,
       )
       .join("");
-
-    courseContent.innerHTML = `<header class="unit-page-heading">
-      <span class="eyebrow">واحد ${fa(unit.number)}</span>
-      <h1>${unit.title}</h1>
-    </header>
-    ${renderStatusLegend()}
-    <section class="course-section" aria-labelledby="skill-status-title">
-      <h2 id="skill-status-title">وضعیت فعالیت‌ها</h2>
-      <div class="status-grid">${activityStatuses}${assessments}</div>
-    </section>
-    <section class="course-section about-unit" aria-labelledby="about-unit-title">
-      <h2 id="about-unit-title">درباره‌ی این واحد</h2>
-      <p>${unit.description}</p>
-    </section>
-    <section class="course-section" aria-labelledby="lesson-structure-title">
-      <h2 id="lesson-structure-title">درس‌های این واحد</h2>
-      <div class="lesson-list">
-        <article class="lesson-card">
-          <h3>${unit.lesson}</h3>
-          <div class="lesson-columns">
-            <section class="lesson-column" aria-label="آموزش">
-              <h4>آموزش</h4>
-              <p>محتوای آموزشی این درس در گام بعد آماده می‌شود.</p>
-            </section>
-            <section class="lesson-column" aria-label="تمرین">
-              <h4>تمرین</h4>
-              <p>تمرین‌های مرتبط پس از آماده‌شدن محتوای درس در این بخش قرار می‌گیرند.</p>
-            </section>
-          </div>
-        </article>
-      </div>
-    </section>`;
+    updateUnitNavigation();
   }
   function renderRoute() {
     if (!learnPage) return;
-    const unitId = currentUnitId();
     $("#home-nav-link").removeAttribute("aria-current");
     $("#learn-nav-link").setAttribute("aria-current", "page");
-
-    for (const id of Object.keys(units)) {
-      const link = $(`#unit-nav-${id}`);
-      if (id === unitId) link.setAttribute("aria-current", "page");
-      else link.removeAttribute("aria-current");
-    }
-    renderCourseContent(unitId);
+    renderUnitNavigation();
+    renderCourseContent();
+    const targetId = location.hash.slice(1);
+    const target = targetId ? document.getElementById(targetId) : null;
+    if (target) target.scrollIntoView();
   }
 
   if (learnPage) {
+    window.addEventListener("hashchange", updateUnitNavigation);
     learnPage.addEventListener("click", (event) => {
       const trigger = event.target.closest(".tooltip-trigger");
       if (!trigger) return;
