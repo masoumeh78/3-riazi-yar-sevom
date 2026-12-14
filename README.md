@@ -24,7 +24,7 @@
    - `python -m http.server 5500`
    - یا از Live Server در VS Code استفاده کنید.
 3. آدرس `http://localhost:5500` را باز کنید.
-4. صفحه‌ی یادگیری از `http://localhost:5500/learn` در دسترس است. پوشه‌ی `learn` با فایل `index.html` توسط سرورهای استاتیک سرو می‌شود؛ سرور ممکن است مسیر را به `/learn/` هدایت کند.
+4. صفحه‌ی یادگیری از `http://localhost:5500/learn` در دسترس است. پوشه‌های واحدها نیز فایل `index.html` ورودی دارند تا URLهای `/learn/fractions` و `/learn/multiplication` در سرورهای استاتیک با دسترسی مستقیم و refresh کار کنند.
 
 ## تنظیم Supabase
 
@@ -64,7 +64,7 @@ window.RIAZI_CONFIG = {
 3. اگر تأیید ایمیل فعال باشد، لینک تأیید به ایمیل سرپرست ارسال می‌شود.
 4. پس از تأیید، با همان ایمیل و رمز عبور وارد شوید.
 5. پیشرفت حساب واردشده از جدول `student_progress` خوانده و پس از تمرین‌ها همگام می‌شود.
-6. برای دیدن واحدهای یادگیری، از پیمایش اصلی «یادگیری» را انتخاب کنید؛ هر واحد نمای جزئیات جداگانه‌ای در همان صفحه دارد و مسیر آن با `#unit/fractions` یا `#unit/multiply` مشخص می‌شود.
+6. برای دیدن واحدهای یادگیری، از پیمایش اصلی «یادگیری» را انتخاب کنید. صفحه‌ی کلی در `/learn` و جزئیات واحدها در `/learn/fractions` و `/learn/multiplication` در دسترس هستند.
 
 ## نکات امنیتی و محدودیت‌ها
 
@@ -81,7 +81,9 @@ window.RIAZI_CONFIG = {
 3-riazi-yar-sevom/
 ├── index.html
 ├── learn/
-│   └── index.html
+│   ├── index.html
+│   ├── fractions/index.html
+│   └── multiplication/index.html
 ├── css/styles.css
 ├── js/app.js
 ├── js/config.js

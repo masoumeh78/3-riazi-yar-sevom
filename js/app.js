@@ -183,6 +183,10 @@
       lesson: "درس ۱ · ضرب",
     },
   };
+  const unitRoutes = {
+    fractions: "/learn/fractions",
+    multiply: "/learn/multiplication",
+  };
   const masteryStatuses = [
     {
       id: "mastered",
@@ -232,8 +236,19 @@
   };
 
   function currentUnitId() {
-    const match = location.hash.match(/^#unit\/(fractions|multiply)$/);
-    return match ? match[1] : null;
+    const path = location.pathname.replace(/\/+$/, "") || "/";
+    const unitEntry = Object.entries(unitRoutes).find(
+      ([, route]) => route === path,
+    );
+    if (unitEntry) return unitEntry[0];
+
+    const unitId = new URLSearchParams(location.search).get("unit");
+    if (unitId && unitRoutes[unitId]) {
+      history.replaceState(null, "", unitRoutes[unitId]);
+      return unitId;
+    }
+
+    return null;
   }
   function renderCourseContent(unitId = currentUnitId()) {
     if (!unitId) {
@@ -244,7 +259,7 @@
       </header>
       <div class="unit-card-list">${Object.entries(units)
         .map(
-          ([id, unit]) => `<a class="unit-card-link" data-unit="${id}" href="#unit/${id}">
+          ([id, unit]) => `<a class="unit-card-link" data-unit="${id}" href="${unitRoutes[id]}">
             <span class="unit-card-number">${fa(unit.number)}</span>
             <span class="unit-card-icon" aria-hidden="true">${unit.icon}</span>
             <span class="unit-card-copy"><strong>واحد ${fa(unit.number)}: ${unit.title}</strong><small>${unit.description}</small></span>
@@ -355,7 +370,6 @@
   }
 
   if (learnPage) {
-    window.addEventListener("hashchange", renderRoute);
     learnPage.addEventListener("click", (event) => {
       const trigger = event.target.closest(".tooltip-trigger");
       if (!trigger) return;
