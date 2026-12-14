@@ -830,81 +830,137 @@ footer {
   margin: 0 0 11px;
   font-size: 17px;
 }
-.mastery-legend {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
-  gap: 7px;
+.status-legend-section {
+  margin: 0 0 18px;
 }
-.tooltip-trigger {
-  position: relative;
+.status-legend-section h2,
+.overall-status h2 {
+  margin: 0 0 10px;
+  font-size: 15px;
 }
-.legend-item {
+.status-legend {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  direction: rtl;
+}
+.status-legend-item {
+  display: inline-flex;
   align-items: center;
-  gap: 7px;
-  min-height: 39px;
-  padding: 7px 9px;
+  gap: 8px;
+  min-height: 40px;
+  padding: 7px 10px;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: #fff;
   color: var(--ink);
-  font: inherit;
+  font-size: 12px;
+}
+.overall-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  border: 1px solid #e6e2fc;
+  border-radius: 14px;
+  background: #f7f5ff;
+}
+.overall-status h2 {
+  margin-bottom: 4px;
+}
+.overall-status p {
+  margin: 0;
+  color: var(--muted);
   font-size: 11px;
-  cursor: help;
 }
-.legend-item:hover,
-.legend-item:focus-visible {
-  border-color: #c9c2f7;
-  outline: none;
+.overall-status-value,
+.unit-status-value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 12px;
 }
-.mastery-dot {
-  flex: 0 0 auto;
-  width: 13px;
-  height: 13px;
-  border: 2px solid currentColor;
-  border-radius: 50%;
+.unit-status-value {
+  margin-top: 9px;
 }
-.mastery-dot.mastered,
-.status-indicator.mastered {
-  color: #fff;
-  background: #218b69;
-  border-color: #218b69;
+.unit-card-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 8px;
+  color: var(--muted);
 }
-.mastery-dot.proficient,
-.status-indicator.proficient {
-  color: #fff;
-  background: #4aa77e;
-  border-color: #4aa77e;
+.unit-card-status small {
+  margin: 0;
+  font-size: 11px;
 }
-.mastery-dot.familiar,
-.status-indicator.familiar {
-  color: #fff;
-  background: #75bba0;
-  border-color: #75bba0;
-}
-.mastery-dot.attempted,
-.status-indicator.attempted {
-  color: #fff;
-  background: #e6a14e;
-  border-color: #e6a14e;
-}
-.mastery-dot.not-started,
-.status-indicator.not-started {
-  color: #aaa7b8;
-  background: #fff;
-  border-color: #c9c7d2;
-}
-.legend-assessment-icon {
-  display: grid;
-  flex: 0 0 auto;
+.status-indicator {
+  box-sizing: border-box;
+  display: inline-grid;
+  flex: 0 0 24px;
   place-items: center;
-  width: 19px;
-  height: 19px;
-  border-radius: 6px;
-  background: #f0edff;
-  color: var(--purple);
-  font-size: 11px;
-  font-weight: 800;
+  width: 24px;
+  height: 24px;
+  overflow: hidden;
+  border: 2px solid #b9b8c2;
+  border-radius: 4px;
+}
+.status-indicator img {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+.status-indicator.status-mastered {
+  border-color: #167653;
+  background: #16835d;
+}
+.status-indicator.status-mastered img {
+  filter: brightness(0) invert(1);
+}
+.status-indicator.status-proficient {
+  border-color: #16835d;
+  background: #16835d;
+}
+.status-indicator.status-proficient::before {
+  width: 12px;
+  height: 12px;
+  border: 2px solid #fff;
+  border-radius: 1px;
+  content: "";
+}
+.status-indicator.status-familiar {
+  border-color: #c49320;
+  background: linear-gradient(90deg, #f1c34f 0 50%, #fff 50%);
+}
+.status-indicator.status-attempted {
+  border-color: #bd8a2c;
+  background: repeating-linear-gradient(
+    135deg,
+    #f1cc7d 0 3px,
+    #fff 3px 6px
+  );
+}
+.status-indicator.status-not-started {
+  border-color: #aaa9b4;
+  background: #fff;
+}
+.status-indicator.status-assessment {
+  border-radius: 5px;
+}
+.status-indicator.status-quiz {
+  border-color: #d3a82b;
+  background: #ffe48b;
+}
+.status-indicator.status-unit-test {
+  border-color: #727dbd;
+  background: #dce1ff;
+}
+.tooltip-trigger {
+  position: relative;
 }
 .status-grid {
   display: grid;
@@ -929,24 +985,6 @@ footer {
 .status-box:focus-visible {
   border-color: #c9c2f7;
   outline: none;
-}
-.status-indicator {
-  display: grid;
-  flex: 0 0 auto;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 2px solid #c9c7d2;
-  border-radius: 50%;
-  color: #807d91;
-  font-size: 12px;
-  font-weight: 800;
-}
-.status-indicator.assessment {
-  border-radius: 8px;
-  border-color: #d8d2fc;
-  background: #f5f3ff;
-  color: var(--purple);
 }
 .status-box-copy {
   min-width: 0;

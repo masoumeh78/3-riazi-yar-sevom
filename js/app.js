@@ -187,53 +187,54 @@
     fractions: "/learn/fractions",
     multiply: "/learn/multiplication",
   };
-  const masteryStatuses = [
+  const achievementStatuses = [
     {
       id: "mastered",
       label: "مسلط",
       explanation:
-        "دانش‌آموز در آزمون واحد، پرسش‌های مربوط به این مهارت را در سطح ماهر درست پاسخ داده است.",
+        "در آزمون پایانی، مهارت‌های این بخش با نتیجه‌ی ماهر ارزیابی شده‌اند.",
     },
     {
       id: "proficient",
       label: "ماهر",
       explanation:
-        "دانش‌آموز در تمرین مهارت همه‌ی پرسش‌ها را درست پاسخ داده، یا در کوییز یا آزمون واحد به پرسش‌های این مهارت در سطح آشنا درست پاسخ داده است.",
+        "همه‌ی پرسش‌های فعالیت با پاسخ درست تکمیل شده‌اند.",
     },
     {
       id: "familiar",
       label: "آشنا",
       explanation:
-        "دانش‌آموز در تمرین مهارت دست‌کم ۷۰٪ گرفته، یا در کوییز یا آزمون واحد دست‌کم به یک پرسش مربوط به این مهارت درست پاسخ داده است.",
+        "دست‌کم ۷۰٪ پرسش‌های فعالیت با پاسخ درست تکمیل شده‌اند.",
     },
     {
       id: "attempted",
-      label: "تلاش‌شده",
+      label: "تلاش کرده",
       explanation:
-        "دانش‌آموز در تمرین مهارت کمتر از ۷۰٪ گرفته، یا در کوییز یا آزمون واحد به پرسش‌های مربوط به این مهارت نادرست پاسخ داده است.",
+        "فعالیت انجام شده، اما نتیجه به حد آشنایی نرسیده است.",
     },
     {
       id: "not-started",
-      label: "شروع‌نشده",
-      explanation: "دانش‌آموز هنوز این مهارت را تمرین نکرده است.",
+      label: "شروع نشده",
+      explanation: "هنوز فعالیتی برای این وضعیت ثبت نشده است.",
     },
   ];
   const assessmentTypes = [
-    { id: "quiz", label: "کوییز", icon: "؟", explanation: "فعالیت کوییز برای یک واحد." },
+    {
+      id: "quiz",
+      label: "آزمونک",
+      icon: "/assets/status/lightning.svg",
+      explanation: "نشان‌دهنده‌ی نوع ارزیابی آزمونک است؛ نتیجه جداگانه ثبت می‌شود.",
+    },
     {
       id: "unit-test",
-      label: "آزمون واحد",
-      icon: "✓",
-      explanation: "ارزیابی پایانی برای تمام مطالب یک واحد.",
+      label: "آزمون پایانی",
+      icon: "/assets/status/star.svg",
+      explanation: "نشان‌دهنده‌ی نوع ارزیابی پایانی است؛ نتیجه جداگانه ثبت می‌شود.",
     },
   ];
-  const statusLabels = {
-    mastered: "مسلط",
-    proficient: "ماهر",
-    familiar: "آشنا",
-    attempted: "تلاش‌شده",
-    "not-started": "شروع‌نشده",
-  };
+  const statusLabels = Object.fromEntries(
+    achievementStatuses.map(({ id, label }) => [id, label]),
+  );
 
   function currentUnitId() {
     const path = location.pathname.replace(/\/+$/, "") || "/";
@@ -250,19 +251,86 @@
 
     return null;
   }
+  function getActivityStatus(activityId) {
+    if (!state.done.includes(activityId)) return "not-started";
+    return state.badges.includes(activityId) ? "proficient" : "attempted";
+  }
+  function getAggregateStatus(activityIds) {
+    const hasStarted = activityIds.some((id) => state.done.includes(id));
+    if (!hasStarted) return "not-started";
+    const allProficient = activityIds.every(
+      (id) => state.done.includes(id) && state.badges.includes(id),
+    );
+    return allProficient ? "proficient" : "attempted";
+  }
+  function getUnitStatus(unitId) {
+    return getAggregateStatus(units[unitId].activities.map(({ id }) => id));
+  }
+  function renderStatusIndicator(status) {
+    if (status === "quiz" || status === "unit-test") {
+      const assessment = assessmentTypes.find(({ id }) => id === status);
+      return `<span class="status-indicator status-assessment status-${status}" aria-hidden="true"><img src="${assessment.icon}" alt="" /></span>`;
+    }
+    const icon =
+      status === "mastered"
+        ? '<img src="/assets/status/crown.svg" alt="" />'
+        : "";
+    return `<span class="status-indicator status-${status}" aria-hidden="true">${icon}</span>`;
+  }
+  function renderStatusLegend() {
+    const items = [
+      ...achievementStatuses.map((status) => ({
+        ...status,
+        indicator: renderStatusIndicator(status.id),
+      })),
+      ...assessmentTypes.map((assessment) => ({
+        ...assessment,
+        indicator: renderStatusIndicator(assessment.id),
+      })),
+    ];
+    return `<section class="status-legend-section" aria-labelledby="status-legend-title">
+      <h2 id="status-legend-title">راهنمای وضعیت یادگیری</h2>
+      <div class="status-legend">${items
+        .map(
+          ({ label, explanation, indicator }) => `<div class="status-legend-item" role="group" aria-label="${escapeHtml(`${label}: ${explanation}`)}" title="${escapeHtml(explanation)}">
+            ${indicator}<span>${label}</span>
+          </div>`,
+        )
+        .join("")}</div>
+    </section>`;
+  }
   function renderCourseContent(unitId = currentUnitId()) {
     if (!unitId) {
+      const activityIds = Object.values(units).flatMap((unit) =>
+        unit.activities.map(({ id }) => id),
+      );
+      const overallStatus = getAggregateStatus(activityIds);
       courseContent.innerHTML = `<header class="learn-page-heading">
         <span class="eyebrow">یادگیری ریاضی</span>
         <h1>واحدهای یادگیری</h1>
         <p>یک واحد را انتخاب کن تا با مسیر یادگیری آن آشنا شوی.</p>
       </header>
+      ${renderStatusLegend()}
+      <section class="overall-status" aria-labelledby="overall-status-title">
+        <div>
+          <h2 id="overall-status-title">وضعیت کلی ریاضی</h2>
+          <p>بر پایه‌ی فعالیت‌های ثبت‌شده در همه‌ی واحدهای موجود</p>
+        </div>
+        <div class="overall-status-value">
+          ${renderStatusIndicator(overallStatus)}
+          <strong>${statusLabels[overallStatus]}</strong>
+        </div>
+      </section>
       <div class="unit-card-list">${Object.entries(units)
         .map(
           ([id, unit]) => `<a class="unit-card-link" data-unit="${id}" href="${unitRoutes[id]}">
             <span class="unit-card-number">${fa(unit.number)}</span>
             <span class="unit-card-icon" aria-hidden="true">${unit.icon}</span>
-            <span class="unit-card-copy"><strong>واحد ${fa(unit.number)}: ${unit.title}</strong><small>${unit.description}</small></span>
+            <span class="unit-card-copy">
+              <strong>واحد ${fa(unit.number)}: ${unit.title}</strong>
+              <small>${unit.description}</small>
+              <span class="unit-card-status">${renderStatusIndicator(getUnitStatus(id))}<small>وضعیت: ${statusLabels[getUnitStatus(id)]}</small></span>
+            </span>
             <span class="unit-card-arrow" aria-hidden="true">←</span>
           </a>`,
         )
@@ -273,64 +341,46 @@
     const unit = units[unitId];
     const activityStatuses = unit.activities
       .map((activity) => {
-        const attempted = state.done.includes(activity.id);
-        const status =
-          attempted && state.badges.includes(activity.id)
-            ? "proficient"
-            : attempted
-              ? "attempted"
-              : "not-started";
+        const status = getActivityStatus(activity.id);
         const statusLabel = statusLabels[status];
-        const tooltip = `${activity.name}\nوضعیت: ${statusLabel}${attempted ? "\nپیشرفت این فعالیت از اطلاعات ذخیره‌شده‌ی فعلی خوانده شده است." : ""}`;
+        const tooltip = `فعالیت: ${activity.name}\nوضعیت: ${statusLabel}`;
         return `<button type="button" class="status-box tooltip-trigger" data-tooltip="${escapeHtml(tooltip)}" aria-label="${escapeHtml(`${activity.name}، وضعیت ${statusLabel}`)}" aria-expanded="false">
-          <span class="status-indicator ${status}" aria-hidden="true">${status === "proficient" ? "✓" : ""}</span>
+          ${renderStatusIndicator(status)}
           <span class="status-box-copy"><strong>${activity.name}</strong><small>${statusLabel}</small></span>
         </button>`;
       })
       .join("");
     const skillStatuses = unit.skills
       .map(
-        (skill) => `<button type="button" class="status-box tooltip-trigger" data-tooltip="${escapeHtml(`${skill}\nوضعیت: شروع‌نشده\nپیشرفت این مهارت به‌صورت جداگانه ذخیره نمی‌شود.`)}" aria-label="${escapeHtml(`${skill}، وضعیت شروع‌نشده`)}" aria-expanded="false">
-          <span class="status-indicator not-started" aria-hidden="true"></span>
-          <span class="status-box-copy"><strong>${skill}</strong><small>شروع‌نشده</small></span>
+        (skill) => `<button type="button" class="status-box tooltip-trigger" data-tooltip="${escapeHtml(`مهارت: ${skill}\nوضعیت: ${statusLabels["not-started"]}\nنتیجه‌ی جداگانه‌ای برای این مهارت ذخیره نمی‌شود.`)}" aria-label="${escapeHtml(`${skill}، وضعیت ${statusLabels["not-started"]}`)}" aria-expanded="false">
+          ${renderStatusIndicator("not-started")}
+          <span class="status-box-copy"><strong>${skill}</strong><small>${statusLabels["not-started"]}</small></span>
         </button>`,
       )
       .join("");
     const assessments = assessmentTypes
       .map(
-        (assessment) => `<button type="button" class="status-box tooltip-trigger" data-tooltip="${escapeHtml(`${assessment.label}\n${assessment.explanation}\nوضعیت: شروع‌نشده؛ پیشرفت این ارزیابی هنوز ثبت نمی‌شود.`)}" aria-label="${assessment.label}، وضعیت شروع‌نشده" aria-expanded="false">
-          <span class="status-indicator assessment" aria-hidden="true">${assessment.icon}</span>
-          <span class="status-box-copy"><strong>${assessment.id === "quiz" ? "کوییز واحد" : assessment.label}</strong><small>شروع‌نشده</small></span>
+        (assessment) => `<button type="button" class="status-box tooltip-trigger" data-tooltip="${escapeHtml(`${assessment.label}\nوضعیت: ${statusLabels["not-started"]}\nنتیجه‌ی این ارزیابی ثبت نشده است.`)}" aria-label="${assessment.label}، وضعیت ${statusLabels["not-started"]}" aria-expanded="false">
+          ${renderStatusIndicator(assessment.id)}
+          <span class="status-box-copy"><strong>${assessment.label}</strong><small>${statusLabels["not-started"]} · نتیجه ثبت نشده</small></span>
         </button>`,
       )
       .join("");
-    const legend = masteryStatuses
-      .map(
-        (status) => `<button type="button" class="legend-item tooltip-trigger" data-tooltip="${escapeHtml(status.explanation)}" aria-label="${status.label}: ${escapeHtml(status.explanation)}" aria-expanded="false">
-          <span class="mastery-dot ${status.id}" aria-hidden="true"></span>${status.label}
-        </button>`,
-      )
-      .join("");
-    const assessmentLegend = assessmentTypes
-      .map(
-        (assessment) => `<button type="button" class="legend-item tooltip-trigger" data-tooltip="${escapeHtml(assessment.explanation)}" aria-label="${assessment.label}: ${escapeHtml(assessment.explanation)}" aria-expanded="false">
-          <span class="legend-assessment-icon" aria-hidden="true">${assessment.icon}</span>${assessment.label}
-        </button>`,
-      )
-      .join("");
+    const unitStatus = getUnitStatus(unitId);
 
     courseContent.innerHTML = `<header class="unit-page-heading">
       <span class="eyebrow">واحد ${fa(unit.number)}</span>
       <h1>${unit.title}</h1>
+      <div class="unit-status-value">
+        ${renderStatusIndicator(unitStatus)}
+        <span>وضعیت واحد: <strong>${statusLabels[unitStatus]}</strong></span>
+      </div>
     </header>
-    <section class="course-section" aria-labelledby="mastery-legend-title">
-      <h2 id="mastery-legend-title">راهنمای وضعیت مهارت‌ها</h2>
-      <div class="mastery-legend">${legend}${assessmentLegend}</div>
-    </section>
+    ${renderStatusLegend()}
     <section class="course-section" aria-labelledby="skill-status-title">
       <h2 id="skill-status-title">وضعیت مهارت‌ها و فعالیت‌ها</h2>
       <div class="status-grid">${skillStatuses}${activityStatuses}${assessments}</div>
-      <p class="muted-note">وضعیت فعالیت‌های موجود از پیشرفت ذخیره‌شده خوانده می‌شود. داده‌ی پیشرفت جداگانه برای هر مهارت یا ارزیابی در دسترس نیست؛ بنابراین این موارد شروع‌نشده نمایش داده می‌شوند.</p>
+      <p class="muted-note">وضعیت فعالیت‌ها از پیشرفت ذخیره‌شده خوانده می‌شود. برای مهارت‌ها و آزمونک یا آزمون پایانی، نتیجه‌ی جداگانه‌ای در داده‌های فعلی وجود ندارد.</p>
     </section>
     <section class="course-section about-unit" aria-labelledby="about-unit-title">
       <h2 id="about-unit-title">درباره‌ی این واحد</h2>
