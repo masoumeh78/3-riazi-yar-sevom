@@ -238,12 +238,17 @@
       id: "quiz",
       label: "آزمونک",
       icon: "/assets/status/lightning.svg",
+      tooltipTitle: "آزمونک ۱: ۵ سؤال",
+      tooltipDescription:
+        "آنچه یاد گرفته‌ای را تمرین کن و مهارت‌هایت را تقویت کن!",
       explanation: "نشان‌دهنده‌ی نوع ارزیابی آزمونک است؛ نتیجه جداگانه ثبت می‌شود.",
     },
     {
       id: "unit-test",
       label: "آزمون پایانی",
       icon: "/assets/status/star.svg",
+      tooltipTitle: "آزمون پایانی واحد: ۱۲ سؤال",
+      tooltipDescription: "مهارت‌های این واحد را تقویت کن.",
       explanation: "نشان‌دهنده‌ی نوع ارزیابی پایانی است؛ نتیجه جداگانه ثبت می‌شود.",
     },
   ];
@@ -358,7 +363,7 @@
       .map((activity) => {
         const status = getActivityStatus(activity.id);
         const statusLabel = statusLabels[status];
-        const tooltip = `بخش: ${unit.lesson}\nنوع فعالیت: ${activity.type}\nعنوان: ${activity.name}\nوضعیت: ${statusLabel}`;
+        const tooltip = `تمرین: ${activity.name}\n${statusLabel}`;
         return `<button type="button" class="status-box tooltip-trigger" data-tooltip="${escapeHtml(tooltip)}" aria-label="${escapeHtml(tooltip)}" aria-expanded="false">
           ${renderStatusIndicator(status)}
         </button>`;
@@ -366,20 +371,18 @@
       .join("");
     const assessments = assessmentTypes
       .map(
-        (assessment) => `<button type="button" class="status-box tooltip-trigger" data-tooltip="${escapeHtml(`بخش: ${unit.lesson}\nنوع فعالیت: ارزیابی\nعنوان: ${assessment.label}\nوضعیت: ثبت نشده`)}" aria-label="${escapeHtml(`${unit.lesson}، ارزیابی ${assessment.label}، وضعیت ثبت نشده`)}" aria-expanded="false">
+        (assessment) => {
+          const tooltip = `${assessment.tooltipTitle}\n${assessment.tooltipDescription}`;
+          return `<button type="button" class="status-box tooltip-trigger" data-tooltip="${escapeHtml(tooltip)}" aria-label="${escapeHtml(tooltip)}" aria-expanded="false">
           ${renderStatusIndicator(assessment.id)}
-        </button>`,
+        </button>`;
+        },
       )
       .join("");
-    const unitStatus = getUnitStatus(unitId);
 
     courseContent.innerHTML = `<header class="unit-page-heading">
       <span class="eyebrow">واحد ${fa(unit.number)}</span>
       <h1>${unit.title}</h1>
-      <div class="unit-status-value">
-        ${renderStatusIndicator(unitStatus)}
-        <span>وضعیت واحد: <strong>${statusLabels[unitStatus]}</strong></span>
-      </div>
     </header>
     ${renderStatusLegend()}
     <section class="course-section" aria-labelledby="skill-status-title">
