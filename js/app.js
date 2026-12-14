@@ -154,8 +154,13 @@
       description:
         "با قسمت‌های مساوی آشنا می‌شوی، کسرها را می‌خوانی و یاد می‌گیری آن‌ها را با هم مقایسه کنی.",
       activities: [
-        { id: "fractions", name: "درس تعاملی کسرها", icon: "د" },
-        { id: "pizza", name: "پیتزای کسری", icon: "🍕" },
+        {
+          id: "fractions",
+          name: "درس تعاملی کسرها",
+          type: "آموزش",
+          icon: "د",
+        },
+        { id: "pizza", name: "پیتزای کسری", type: "تمرین", icon: "🍕" },
       ],
       skills: [
         "تقسیم به قسمت‌های مساوی",
@@ -171,9 +176,19 @@
       description:
         "با گروه‌های مساوی و جمع تکراری، مفهوم ضرب را می‌آموزی و آن را در مسئله‌های ساده به کار می‌بری.",
       activities: [
-        { id: "multiply", name: "درس تعاملی ضرب", icon: "د" },
-        { id: "tables", name: "نشانه‌گیری جدول ضرب", icon: "🎯" },
-        { id: "shop", name: "فروشگاه ریاضی", icon: "🛍️" },
+        {
+          id: "multiply",
+          name: "درس تعاملی ضرب",
+          type: "آموزش",
+          icon: "د",
+        },
+        {
+          id: "tables",
+          name: "نشانه‌گیری جدول ضرب",
+          type: "تمرین",
+          icon: "🎯",
+        },
+        { id: "shop", name: "فروشگاه ریاضی", type: "تمرین", icon: "🛍️" },
       ],
       skills: [
         "گروه‌های مساوی و ضرب",
@@ -343,26 +358,16 @@
       .map((activity) => {
         const status = getActivityStatus(activity.id);
         const statusLabel = statusLabels[status];
-        const tooltip = `فعالیت: ${activity.name}\nوضعیت: ${statusLabel}`;
-        return `<button type="button" class="status-box tooltip-trigger" data-tooltip="${escapeHtml(tooltip)}" aria-label="${escapeHtml(`${activity.name}، وضعیت ${statusLabel}`)}" aria-expanded="false">
+        const tooltip = `بخش: ${unit.lesson}\nنوع فعالیت: ${activity.type}\nعنوان: ${activity.name}\nوضعیت: ${statusLabel}`;
+        return `<button type="button" class="status-box tooltip-trigger" data-tooltip="${escapeHtml(tooltip)}" aria-label="${escapeHtml(tooltip)}" aria-expanded="false">
           ${renderStatusIndicator(status)}
-          <span class="status-box-copy"><strong>${activity.name}</strong><small>${statusLabel}</small></span>
         </button>`;
       })
       .join("");
-    const skillStatuses = unit.skills
-      .map(
-        (skill) => `<button type="button" class="status-box tooltip-trigger" data-tooltip="${escapeHtml(`مهارت: ${skill}\nوضعیت: ${statusLabels["not-started"]}\nنتیجه‌ی جداگانه‌ای برای این مهارت ذخیره نمی‌شود.`)}" aria-label="${escapeHtml(`${skill}، وضعیت ${statusLabels["not-started"]}`)}" aria-expanded="false">
-          ${renderStatusIndicator("not-started")}
-          <span class="status-box-copy"><strong>${skill}</strong><small>${statusLabels["not-started"]}</small></span>
-        </button>`,
-      )
-      .join("");
     const assessments = assessmentTypes
       .map(
-        (assessment) => `<button type="button" class="status-box tooltip-trigger" data-tooltip="${escapeHtml(`${assessment.label}\nوضعیت: ${statusLabels["not-started"]}\nنتیجه‌ی این ارزیابی ثبت نشده است.`)}" aria-label="${assessment.label}، وضعیت ${statusLabels["not-started"]}" aria-expanded="false">
+        (assessment) => `<button type="button" class="status-box tooltip-trigger" data-tooltip="${escapeHtml(`بخش: ${unit.lesson}\nنوع فعالیت: ارزیابی\nعنوان: ${assessment.label}\nوضعیت: ثبت نشده`)}" aria-label="${escapeHtml(`${unit.lesson}، ارزیابی ${assessment.label}، وضعیت ثبت نشده`)}" aria-expanded="false">
           ${renderStatusIndicator(assessment.id)}
-          <span class="status-box-copy"><strong>${assessment.label}</strong><small>${statusLabels["not-started"]} · نتیجه ثبت نشده</small></span>
         </button>`,
       )
       .join("");
@@ -378,9 +383,8 @@
     </header>
     ${renderStatusLegend()}
     <section class="course-section" aria-labelledby="skill-status-title">
-      <h2 id="skill-status-title">وضعیت مهارت‌ها و فعالیت‌ها</h2>
-      <div class="status-grid">${skillStatuses}${activityStatuses}${assessments}</div>
-      <p class="muted-note">وضعیت فعالیت‌ها از پیشرفت ذخیره‌شده خوانده می‌شود. برای مهارت‌ها و آزمونک یا آزمون پایانی، نتیجه‌ی جداگانه‌ای در داده‌های فعلی وجود ندارد.</p>
+      <h2 id="skill-status-title">وضعیت فعالیت‌ها</h2>
+      <div class="status-grid">${activityStatuses}${assessments}</div>
     </section>
     <section class="course-section about-unit" aria-labelledby="about-unit-title">
       <h2 id="about-unit-title">درباره‌ی این واحد</h2>

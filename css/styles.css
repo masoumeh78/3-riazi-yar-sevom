@@ -707,11 +707,12 @@ footer {
   border-radius: 16px;
   background: #fff;
 }
-.unit-sidebar summary {
+.unit-sidebar h2 {
+  margin: 0;
   padding: 4px 2px 12px;
   color: var(--ink);
   font-weight: 700;
-  cursor: pointer;
+  font-size: 14px;
 }
 .unit-sidebar nav {
   display: grid;
@@ -963,43 +964,27 @@ footer {
   position: relative;
 }
 .status-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 9px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 .status-box {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 66px;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: #fff;
-  color: var(--ink);
-  text-align: right;
-  font: inherit;
+  display: inline-grid;
+  flex: 0 0 24px;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
   cursor: help;
 }
 .status-box:hover,
 .status-box:focus-visible {
-  border-color: #c9c2f7;
-  outline: none;
-}
-.status-box-copy {
-  min-width: 0;
-}
-.status-box-copy strong,
-.status-box-copy small {
-  display: block;
-}
-.status-box-copy strong {
-  font-size: 11px;
-}
-.status-box-copy small {
-  margin-top: 3px;
-  color: var(--muted);
-  font-size: 10px;
+  outline: 2px solid #c9c2f7;
+  outline-offset: 2px;
 }
 .tooltip-trigger::after {
   position: absolute;
@@ -1025,6 +1010,11 @@ footer {
 .tooltip-trigger.tooltip-open::after {
   opacity: 1;
   transform: translate(-50%, 0);
+}
+.tooltip-trigger:hover,
+.tooltip-trigger:focus-visible,
+.tooltip-trigger.tooltip-open {
+  z-index: 21;
 }
 .about-unit {
   padding: 16px 18px;
@@ -1145,16 +1135,15 @@ footer {
     position: static;
     padding: 10px 12px;
   }
-  .unit-sidebar summary {
+  .unit-sidebar h2 {
     padding: 3px;
   }
   .unit-sidebar nav {
+    display: flex;
+    flex-wrap: wrap;
     margin-top: 8px;
   }
   .mastery-legend {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .status-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .learning-card {
