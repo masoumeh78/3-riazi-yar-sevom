@@ -327,7 +327,7 @@
       const overallStatus = getAggregateStatus(activityIds);
       courseContent.innerHTML = `<header class="learn-page-heading">
         <span class="eyebrow">یادگیری ریاضی</span>
-        <h1>واحدهای یادگیری</h1>
+        <h1>ریاضی سوم دبستان</h1>
         <p>یک واحد را انتخاب کن تا با مسیر یادگیری آن آشنا شوی.</p>
       </header>
       ${renderStatusLegend()}
