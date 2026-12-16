@@ -872,20 +872,17 @@
     {
       id: "proficient",
       label: "ماهر",
-      explanation:
-        "همه‌ی پرسش‌های فعالیت با پاسخ درست تکمیل شده‌اند.",
+      explanation: "همه‌ی پرسش‌های فعالیت با پاسخ درست تکمیل شده‌اند.",
     },
     {
       id: "familiar",
       label: "آشنا",
-      explanation:
-        "دست‌کم ۷۰٪ پرسش‌های فعالیت با پاسخ درست تکمیل شده‌اند.",
+      explanation: "دست‌کم ۷۰٪ پرسش‌های فعالیت با پاسخ درست تکمیل شده‌اند.",
     },
     {
       id: "attempted",
       label: "تلاش کرده",
-      explanation:
-        "فعالیت انجام شده، اما نتیجه به حد آشنایی نرسیده است.",
+      explanation: "فعالیت انجام شده، اما نتیجه به حد آشنایی نرسیده است.",
     },
     {
       id: "not-started",
@@ -898,8 +895,7 @@
       id: "quiz",
       label: "آزمونک",
       icon: "/assets/status/lightning.svg",
-      tooltipDescription:
-        "آنچه یاد گرفته‌ای را به یاد بیاور و تمرین کن.",
+      tooltipDescription: "آنچه یاد گرفته‌ای را به یاد بیاور و تمرین کن.",
       explanation: "برای سنجیدن آموخته‌های این بخش.",
     },
     {
@@ -955,11 +951,14 @@
         indicator: renderStatusIndicator(assessment.id),
       })),
     ];
-    return `<section class="status-legend-section" aria-labelledby="status-legend-title">
-      <h2 id="status-legend-title">راهنمای وضعیت یادگیری</h2>
+    return `<section class="status-legend-section" aria-label="راهنمای وضعیت یادگیری">
       <div class="status-legend">${items
         .map(
-          ({ label, explanation, indicator }) => `<div class="status-legend-item" role="group" aria-label="${escapeHtml(`${label}: ${explanation}`)}" title="${escapeHtml(explanation)}">
+          ({
+            label,
+            explanation,
+            indicator,
+          }) => `<div class="status-legend-item" role="group" aria-label="${escapeHtml(`${label}: ${explanation}`)}" title="${escapeHtml(explanation)}">
             ${indicator}<span>${label}</span>
           </div>`,
         )
@@ -981,8 +980,7 @@
   }
   function renderAssessmentCard(unit, type, number) {
     const assessment = assessmentTypes.find(({ id }) => id === type);
-    const label =
-      type === "quiz" ? `آزمونک ${fa(number)}` : "آزمون پایانی";
+    const label = type === "quiz" ? `آزمونک ${fa(number)}` : "آزمون پایانی";
     const title = `واحد ${fa(unit.number)}: ${label}`;
     const tooltip = `${title}\n${assessment.tooltipDescription}`;
     return `<div class="unit-assessment" role="group" aria-label="${escapeHtml(title)}">
@@ -1018,6 +1016,12 @@
         );
       }
     });
+    boxes.push(
+      renderStatusBox(
+        "unit-test",
+        `واحد ${fa(unit.number)}: آزمون پایانی\n${assessmentTypes[1].tooltipDescription}`,
+      ),
+    );
     return `<div class="unit-status-row" role="group" aria-label="وضعیت واحد ${fa(unit.number)}">
       <strong>واحد ${fa(unit.number)}</strong>
       <div class="unit-status-track">${boxes.join("")}</div>
@@ -1077,14 +1081,16 @@
   function renderCourseContent() {
     courseContent.innerHTML = `<header class="learn-page-heading">
       <span class="eyebrow">مسیر یادگیری</span>
-      <h1>ریاضی سوم دبستان</h1>
-      <p>درس‌ها، تمرین‌ها و آزمونک‌های هر واحد را ببین.</p>
+      <h1>ریاضی سوم</h1>
+      <p class="skills-count">${fa(142)} مهارت</p>
     </header>
-    <section class="unit-status-section" aria-labelledby="unit-status-title">
-      <h2 id="unit-status-title">وضعیت تمرین‌ها و آزمونک‌ها</h2>
-      <div class="unit-status-list">${units.map(renderUnitStatusRow).join("")}</div>
-    </section>
     ${renderStatusLegend()}
+    <section class="unit-status-section" aria-label="وضعیت تمرین‌ها و آزمونک‌ها">
+      <div class="unit-status-list">
+        <div class="unit-status-column">${units.slice(0, 7).map(renderUnitStatusRow).join("")}</div>
+        <div class="unit-status-column">${units.slice(7, 14).map(renderUnitStatusRow).join("")}</div>
+      </div>
+    </section>
     <section class="unit-card-list" aria-label="درس‌ها و فعالیت‌های چهارده واحد">
       ${units.map(renderUnitCard).join("")}
     </section>`;
@@ -1103,7 +1109,9 @@
     if (!unitNavigation) return;
     unitNavigation.innerHTML = units
       .map(
-        (unit) => `<a class="unit-sidebar-link" id="unit-nav-${unit.number}" href="#unit-${unit.number}">
+        (
+          unit,
+        ) => `<a class="unit-sidebar-link" id="unit-nav-${unit.number}" href="#unit-${unit.number}">
           <span class="unit-sidebar-number">${fa(unit.number)}</span>
           <span>${escapeHtml(unit.title)}</span>
         </a>`,
