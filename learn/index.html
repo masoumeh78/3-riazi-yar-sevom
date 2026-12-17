@@ -2,7 +2,10 @@
 <html lang="fa" dir="rtl">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
     <meta name="theme-color" content="#6758d8" />
     <title>یادگیری ریاضی | ریاضی‌یار سوم</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -55,7 +58,10 @@
         <section id="learn-page" class="learn-layout">
           <aside class="unit-sidebar" id="unit-sidebar">
             <h2><a href="/learn">ریاضی سوم دبستان</a></h2>
-            <nav id="unit-navigation" aria-label="واحدهای ریاضی سوم دبستان"></nav>
+            <nav
+              id="unit-navigation"
+              aria-label="واحدهای ریاضی سوم دبستان"
+            ></nav>
           </aside>
           <div class="course-content" id="course-content"></div>
         </section>
@@ -64,6 +70,67 @@
         ساخته‌شده برای یادگیری شیرین ریاضی 💜 <span>ریاضی‌یار سوم</span>
       </footer>
     </div>
+
+    <nav class="mobile-bottom-nav" aria-label="پیمایش موبایل">
+      <a class="mobile-bottom-nav-item" href="/" data-mobile-nav="home">
+        <img
+          src="/assets/icons/navigation/home.png"
+          alt=""
+          aria-hidden="true"
+        />
+        <span>خانه</span>
+      </a>
+      <a
+        class="mobile-bottom-nav-item"
+        href="/learn"
+        data-mobile-nav="learning"
+      >
+        <img
+          src="/assets/icons/navigation/learning.png"
+          alt=""
+          aria-hidden="true"
+        />
+        <span>درس‌ها</span>
+      </a>
+      <a
+        class="mobile-bottom-nav-item"
+        href="/#practice"
+        data-mobile-nav="practice"
+      >
+        <img
+          src="/assets/icons/navigation/practice.png"
+          alt=""
+          aria-hidden="true"
+        />
+        <span>مرور</span>
+      </a>
+      <a
+        class="mobile-bottom-nav-item"
+        href="/#overall-progress"
+        data-mobile-nav="achievements"
+      >
+        <img
+          src="/assets/icons/navigation/achievements.png"
+          alt=""
+          aria-hidden="true"
+        />
+        <span>دستاوردها</span>
+      </a>
+      <button
+        class="mobile-bottom-nav-item mobile-bottom-nav-profile"
+        type="button"
+        data-mobile-profile
+        aria-haspopup="dialog"
+        aria-controls="modal-backdrop"
+      >
+        <img
+          src="/assets/icons/navigation/profile.png"
+          alt=""
+          aria-hidden="true"
+        />
+        <span>پروفایل</span>
+      </button>
+    </nav>
 
     <div class="modal-backdrop" id="modal-backdrop" hidden>
       <section

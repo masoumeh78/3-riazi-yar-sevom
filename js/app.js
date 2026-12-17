@@ -44,7 +44,10 @@
     const percent = $("#progress-percent");
     if (ring && percent) {
       const activityCount = Object.keys(questions).length;
-      const pct = Math.min(100, Math.round((state.done.length / activityCount) * 100));
+      const pct = Math.min(
+        100,
+        Math.round((state.done.length / activityCount) * 100),
+      );
       percent.textContent = fa(pct) + "٪";
       ring.style.setProperty("--progress-angle", `${pct * 3.6}deg`);
       ring.setAttribute("aria-label", `${fa(pct)}٪ پیشرفت فعالیت‌ها`);
@@ -1292,6 +1295,38 @@
     if (profileMenu.hidden) openProfileMenu();
     else closeProfileMenu();
   });
+  const mobileNavItems = document.querySelectorAll("[data-mobile-nav]");
+  function setMobileNavigationItem(currentItem) {
+    mobileNavItems.forEach((item) => {
+      if (item.dataset.mobileNav === currentItem)
+        item.setAttribute("aria-current", "page");
+      else item.removeAttribute("aria-current");
+    });
+  }
+  function updateMobileNavigation() {
+    const path = window.location.pathname.replace(/\/+$/, "") || "/";
+    const currentItem =
+      window.location.hash === "#practice"
+        ? "practice"
+        : window.location.hash === "#overall-progress"
+          ? "achievements"
+          : path === "/learn" || path.startsWith("/learn/")
+            ? "learning"
+            : "home";
+    setMobileNavigationItem(currentItem);
+  }
+  mobileNavItems.forEach((item) =>
+    item.addEventListener("click", () =>
+      setMobileNavigationItem(item.dataset.mobileNav),
+    ),
+  );
+  updateMobileNavigation();
+  window.addEventListener("hashchange", updateMobileNavigation);
+  document
+    .querySelectorAll("[data-mobile-profile]")
+    .forEach((button) =>
+      button.addEventListener("click", () => showAuth("signup")),
+    );
   registerButton?.addEventListener("click", () => showAuth("signup"));
   document.addEventListener("click", (e) => {
     if (!profileControl.contains(e.target)) closeProfileMenu();
@@ -1647,8 +1682,8 @@
             const userId = user.id;
             setTimeout(() => {
               if (user?.id !== userId) return;
-              Promise.all([loadProfile(), loadRemoteProgress()]).catch((error) =>
-                console.error("به‌روزرسانی حساب:", error),
+              Promise.all([loadProfile(), loadRemoteProgress()]).catch(
+                (error) => console.error("به‌روزرسانی حساب:", error),
               );
             }, 0);
           }
