@@ -1266,6 +1266,10 @@ footer {
   max-height: 52px;
   flex: 0 0 auto;
   object-fit: contain;
+  transition: transform 0.22s ease;
+}
+.home-brand:hover .brand-logo {
+  transform: scale(1.04);
 }
 .home-brand .brand-copy strong {
   color: #fff;
@@ -1323,10 +1327,19 @@ footer {
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.16s ease;
 }
 .register-button:hover {
   border-color: #ff825e;
   background: #ff825e;
+  transform: translateY(-1px);
+}
+.register-button:active {
+  transform: scale(0.97);
 }
 .register-button:focus-visible,
 .profile-button:focus-visible {
@@ -1474,6 +1487,8 @@ footer {
   height: 100%;
   object-fit: cover;
   object-position: center;
+  animation: hero-image-float 12s ease-in-out infinite;
+  will-change: transform;
 }
 .space-hero::after {
   position: absolute;
@@ -1544,6 +1559,21 @@ footer {
   text-decoration: none;
   box-shadow: 0 8px 22px #de4b2d55;
   transition: transform 0.18s;
+}
+.hero-copy .hero-eyebrow,
+.hero-copy h1,
+.hero-copy p,
+.hero-copy .primary-cta {
+  animation: hero-copy-reveal 0.68s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.hero-copy h1 {
+  animation-delay: 0.12s;
+}
+.hero-copy p {
+  animation-delay: 0.24s;
+}
+.hero-copy .primary-cta {
+  animation-delay: 0.36s;
 }
 .primary-cta:hover,
 .calendar-button:hover {
@@ -2344,9 +2374,17 @@ footer {
 @media (prefers-reduced-motion: reduce) {
   .home-page *,
   .home-page *::before,
-  .home-page *::after {
+  .home-page *::after,
+  .topbar,
+  .topbar *,
+  .mobile-bottom-nav,
+  .mobile-bottom-nav * {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+    animation: none !important;
+  }
+  .home-page .space-hero-image {
+    will-change: auto;
   }
 }
 @media (max-width: 720px) {
@@ -2561,6 +2599,7 @@ footer {
   position: sticky;
   z-index: 10;
   top: env(safe-area-inset-top, 0px);
+  animation: navbar-fade-in 0.5s ease-out both;
 }
 .home-page .home-topbar {
   position: sticky;
@@ -2607,6 +2646,7 @@ body:not(.home-page) > .app-shell > .main-navigation {
     background: #101d31;
     box-shadow: 0 -4px 16px #0003;
     direction: rtl;
+    animation: mobile-nav-enter 0.45s ease-out both;
   }
   .home-page .home-navigation {
     display: none;
@@ -2639,6 +2679,9 @@ body:not(.home-page) > .app-shell > .main-navigation {
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
+    transition:
+      color 0.2s ease,
+      transform 0.18s ease;
   }
   .mobile-bottom-nav-item img {
     display: block;
@@ -2649,9 +2692,52 @@ body:not(.home-page) > .app-shell > .main-navigation {
   }
   .mobile-bottom-nav-item[aria-current="page"] {
     color: #d95b35;
+    transform: scale(1.025);
+  }
+  .mobile-bottom-nav-item:active {
+    transform: scale(0.97);
   }
   .mobile-bottom-nav-item:focus-visible {
     outline: 2px solid #fff;
     outline-offset: -2px;
+  }
+}
+@keyframes hero-image-float {
+  0%,
+  100% {
+    transform: translate3d(0, -3px, 0) rotate(-0.12deg);
+  }
+  50% {
+    transform: translate3d(0, 3px, 0) rotate(0.12deg);
+  }
+}
+@keyframes hero-copy-reveal {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes navbar-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes mobile-nav-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
   }
 }
