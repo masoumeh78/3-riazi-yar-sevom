@@ -2032,18 +2032,29 @@ footer {
   .home-page .home-navigation a { padding: 0 9px; font-size: 11px; }
   .home-page .home-navigation a[aria-current="page"]::after { bottom: 0; }
   .space-hero {
-    height: 540px;
+    display: flex;
+    flex-direction: column;
+    height: auto;
     min-height: 0;
     aspect-ratio: auto;
     margin-top: 7px;
     border-radius: 27px;
   }
+  .space-hero-image {
+    position: static;
+    display: block;
+    width: 146%;
+    height: auto;
+    object-fit: contain;
+    object-position: 89% center;
+  }
+  .space-hero::after { display: none; }
   .hero-copy {
-    top: auto;
-    right: 7%;
-    bottom: 52px;
-    left: 7%;
+    position: relative;
+    inset: auto;
     width: auto;
+    padding: 24px clamp(18px, 6vw, 32px) 28px;
+    background: #06132d;
     text-align: center;
   }
   .hero-copy h1 { margin: 9px 0 7px; font-size: clamp(30px, 8vw, 42px); }
