@@ -17,30 +17,26 @@
   <body class="home-page">
     <div class="app-shell">
       <header class="topbar home-topbar">
-        <a class="brand home-brand" href="/" aria-label="صفحه اصلی">
-          <span class="brand-mark" aria-hidden="true"><i></i></span>
-          <span class="brand-copy">
-            <strong><em>Mars</em>Academy</strong>
-            <small>مارس آکادمی</small>
-          </span>
-        </a>
+        <div class="home-navigation-group">
+          <a class="brand home-brand" href="/" aria-label="صفحه اصلی">
+            <img class="brand-logo" src="assets/images/mars-logo.png" alt="" />
+            <span class="brand-copy">
+              <strong> آکادمی مارس</strong>
+            </span>
+          </a>
 
-        <nav class="main-navigation home-navigation" aria-label="پیمایش اصلی">
-          <a href="/" id="home-nav-link" aria-current="page">خانه</a>
-          <a href="/learn" id="learn-nav-link">یادگیری</a>
-          <a href="#practice">تمرین</a>
-          <a href="#overall-progress">دستاوردها</a>
-          <a href="#about">درباره ما</a>
-        </nav>
+          <nav class="main-navigation home-navigation" aria-label="پیمایش اصلی">
+            <a href="/" id="home-nav-link" aria-current="page">خانه</a>
+            <a href="/learn" id="learn-nav-link">درس‌ها</a>
+            <a href="#practice">آزمون‌ها</a>
+            <a href="#overall-progress">دستاوردها</a>
+            <a href="#about">درباره ما</a>
+          </nav>
+        </div>
 
         <div class="top-actions home-actions">
           <button class="icon-button" id="search-button" type="button" aria-label="جست‌وجو" title="جست‌وجو">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
-          </button>
-          <button class="theme-switch" id="theme-toggle" type="button" aria-label="تغییر پوسته" title="تغییر پوسته">
-            <span class="theme-sun" aria-hidden="true">☀</span>
-            <span class="theme-moon" aria-hidden="true">☾</span>
-            <i></i>
           </button>
           <button class="icon-button notification-button" id="notification-button" type="button" aria-label="اعلان‌ها" title="اعلان‌ها">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg>
@@ -48,6 +44,7 @@
           <span class="connection home-connection" id="connection-status" title="وضعیت اتصال حساب" aria-live="polite">
             <i></i> در حال بررسی اتصال
           </span>
+          <button class="register-button" id="register-button" type="button">ثبت‌نام</button>
           <div class="profile-control" id="profile-control">
             <button
               class="profile-button"
@@ -59,7 +56,9 @@
               aria-expanded="false"
               aria-controls="profile-menu"
             >
-              <span class="profile-avatar" aria-hidden="true">🧑🏻‍🚀</span>
+              <span class="profile-avatar" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 21a7.5 7.5 0 0 1 15 0"></path></svg>
+              </span>
               <span class="profile-name" id="profile-name">دانش‌آموز</span>
               <span class="profile-chevron" aria-hidden="true">⌄</span>
             </button>

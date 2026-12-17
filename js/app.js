@@ -2,6 +2,7 @@
   const $ = (s) => document.querySelector(s);
   const modal = $("#modal-backdrop"),
     content = $("#modal-content"),
+    registerButton = $("#register-button"),
     profileButton = $("#profile-button"),
     profileControl = $("#profile-control"),
     profileMenu = $("#profile-menu"),
@@ -9,9 +10,9 @@
     unitNavigation = $("#unit-navigation"),
     courseContent = $("#course-content");
   const STORE = "riazi-yar-sevom-progress-v1";
-  const THEME_STORE = "marsacademy-theme-v1";
   let supabaseClient = null,
     user = null,
+    profileName = "",
     authReady = false,
     syncTimer = null;
   let state = loadState();
@@ -64,21 +65,6 @@
   function setConnection(text, ok = false) {
     $("#connection-status").innerHTML =
       `<i style="background:${ok ? "#32b98b" : "#ffb34e"}"></i>${text}`;
-  }
-  const themeToggle = $("#theme-toggle");
-  if (themeToggle) {
-    const storedTheme = localStorage.getItem(THEME_STORE);
-    if (storedTheme === "dark") document.body.dataset.theme = "dark";
-    themeToggle.setAttribute(
-      "aria-pressed",
-      document.body.dataset.theme === "dark" ? "true" : "false",
-    );
-    themeToggle.addEventListener("click", () => {
-      const dark = document.body.dataset.theme !== "dark";
-      document.body.dataset.theme = dark ? "dark" : "light";
-      localStorage.setItem(THEME_STORE, dark ? "dark" : "light");
-      themeToggle.setAttribute("aria-pressed", dark ? "true" : "false");
-    });
   }
   function openModal(html) {
     content.innerHTML = html;
@@ -1306,6 +1292,7 @@
     if (profileMenu.hidden) openProfileMenu();
     else closeProfileMenu();
   });
+  registerButton?.addEventListener("click", () => showAuth("signup"));
   document.addEventListener("click", (e) => {
     if (!profileControl.contains(e.target)) closeProfileMenu();
   });
@@ -1323,61 +1310,65 @@
     profileButton.setAttribute("aria-expanded", "true");
   }
   function renderProfileMenu() {
-    const headerName = $("#profile-name");
-    if (headerName) {
-      headerName.textContent =
-        localStorage.getItem("riazi-yar-display-name") ||
-        user?.user_metadata?.display_name ||
-        "دانش‌آموز";
+    if (registerButton) {
+      registerButton.hidden = Boolean(user);
+      registerButton.disabled = !authReady || !supabaseClient;
     }
-    if (!authReady) {
-      profileMenu.innerHTML =
-        '<p class="profile-menu-message">در حال بررسی حساب کاربری…</p>';
-      return;
-    }
-    if (user) {
-      const name =
-        localStorage.getItem("riazi-yar-display-name") ||
-        user.user_metadata?.display_name ||
-        "دانش‌آموز";
-      profileMenu.innerHTML = `<div class="profile-menu-name">${escapeHtml(name)}</div>
-        <div class="profile-menu-email">${escapeHtml(user.email || "")}</div>
+    if (!registerButton && !user) {
+      if (!authReady) {
+        profileMenu.innerHTML =
+          '<p class="profile-menu-message">در حال بررسی حساب کاربری…</p>';
+        return;
+      }
+      const unavailable = !supabaseClient;
+      profileMenu.innerHTML = `${unavailable ? '<p class="profile-menu-message">اتصال به سامانه‌ی حساب کاربری در دسترس نیست.</p>' : ""}
         <div class="profile-menu-actions">
-          <button type="button" id="edit-profile-action">ویرایش پروفایل</button>
-          <button type="button" class="profile-logout" id="logout-action">خروج از حساب</button>
+          <button type="button" id="edit-profile-action">ویرایش پروفایل یادگیرنده</button>
+          <button type="button" id="login-action" ${unavailable ? "disabled" : ""}>ورود</button>
+          <button type="button" id="signup-action" ${unavailable ? "disabled" : ""}>ثبت‌نام</button>
         </div>`;
       $("#edit-profile-action").onclick = () => {
         closeProfileMenu();
         showProfile();
       };
-      $("#logout-action").onclick = logout;
+      $("#login-action").onclick = () => {
+        closeProfileMenu();
+        showAuth("signin");
+      };
+      $("#signup-action").onclick = () => {
+        closeProfileMenu();
+        showAuth("signup");
+      };
       return;
     }
-    const unavailable = !supabaseClient;
-    profileMenu.innerHTML = `${unavailable ? '<p class="profile-menu-message">اتصال به سامانه‌ی حساب کاربری در دسترس نیست.</p>' : ""}
+    if (profileControl) profileControl.hidden = !user;
+    if (!user) {
+      profileMenu.hidden = true;
+      profileMenu.innerHTML = "";
+      profileButton.setAttribute("aria-expanded", "false");
+      return;
+    }
+    const headerName = $("#profile-name");
+    const name = profileName || "در حال بررسی…";
+    if (headerName) headerName.textContent = name;
+    profileMenu.innerHTML = `<div class="profile-menu-name">${escapeHtml(name)}</div>
+      <div class="profile-menu-email">${escapeHtml(user.email || "")}</div>
       <div class="profile-menu-actions">
-        <button type="button" id="edit-profile-action">ویرایش پروفایل یادگیرنده</button>
-        <button type="button" id="login-action" ${unavailable ? "disabled" : ""}>ورود</button>
-        <button type="button" id="signup-action" ${unavailable ? "disabled" : ""}>ثبت‌نام</button>
+        <button type="button" id="edit-profile-action">ویرایش پروفایل</button>
+        <button type="button" class="profile-logout" id="logout-action">خروج از حساب</button>
       </div>`;
     $("#edit-profile-action").onclick = () => {
       closeProfileMenu();
       showProfile();
     };
-    $("#login-action").onclick = () => {
-      closeProfileMenu();
-      showAuth("signin");
-    };
-    $("#signup-action").onclick = () => {
-      closeProfileMenu();
-      showAuth("signup");
-    };
+    $("#logout-action").onclick = logout;
   }
 
   function showProfile() {
     const name =
-      localStorage.getItem("riazi-yar-display-name") ||
+      profileName ||
       user?.user_metadata?.display_name ||
+      localStorage.getItem("riazi-yar-display-name") ||
       "";
     openModal(
       `<div class="eyebrow">پروفایل یادگیرنده</div><h2>سلام قهرمان ریاضی! 😊</h2><p>نام نمایشی تو می‌تونه یک نام مستعار باشه؛ نیازی به واردکردن نام کامل کودک نیست.</p><label for="display-name">نام نمایشی</label><input class="field" id="display-name" maxlength="40" placeholder="مثلاً آریا" value="${escapeHtml(name)}"><button class="btn btn-primary" id="save-name">ذخیره نام</button><p class="muted-note">اطلاعات حساس مثل نشانی، شماره تلفن یا نام کامل کودک لازم نیست.</p>`,
@@ -1385,7 +1376,6 @@
     $("#save-name").onclick = async () => {
       const displayName = $("#display-name").value.trim();
       localStorage.setItem("riazi-yar-display-name", displayName);
-      renderProfileMenu();
       if (user && supabaseClient) {
         const { error } = await supabaseClient
           .from("profiles")
@@ -1393,6 +1383,8 @@
           .eq("id", user.id);
         if (error)
           return showMessage("ذخیره نام در حساب انجام نشد: " + error.message);
+        profileName = displayName || "دانش‌آموز";
+        renderProfileMenu();
       }
       closeModal();
     };
@@ -1520,6 +1512,7 @@
       const { error } = await supabaseClient.auth.signOut();
       if (error) throw error;
       user = null;
+      profileName = "";
       state = emptyState();
       localStorage.setItem(STORE, JSON.stringify(state));
       renderStats();
@@ -1533,10 +1526,31 @@
     }
   }
   async function afterLogin() {
+    profileName = "";
     renderProfileMenu();
     setConnection("متصل به حساب", true);
-    await loadRemoteProgress();
+    await Promise.all([loadProfile(), loadRemoteProgress()]);
     closeModal();
+  }
+  async function loadProfile() {
+    if (!supabaseClient || !user) return;
+    const account = user;
+    const { data, error } = await supabaseClient
+      .from("profiles")
+      .select("display_name")
+      .eq("id", account.id)
+      .maybeSingle();
+    if (user?.id !== account.id) return;
+    if (error) {
+      console.warn("خواندن پروفایل:", error.message);
+      profileName = account.user_metadata?.display_name || "دانش‌آموز";
+    } else {
+      profileName =
+        data?.display_name?.trim() ||
+        account.user_metadata?.display_name ||
+        "دانش‌آموز";
+    }
+    renderProfileMenu();
   }
   async function loadRemoteProgress() {
     if (!supabaseClient || !user) return;
@@ -1615,18 +1629,28 @@
       const { data, error } = await supabaseClient.auth.getSession();
       if (error) throw error;
       user = data.session?.user || null;
+      profileName = "";
       authReady = true;
       setConnection(user ? "متصل به حساب" : "Supabase آماده است", true);
       renderProfileMenu();
-      if (user) await loadRemoteProgress();
-      supabaseClient.auth.onAuthStateChange(async (event, session) => {
+      if (user) await Promise.all([loadProfile(), loadRemoteProgress()]);
+      supabaseClient.auth.onAuthStateChange((event, session) => {
+        const previousUserId = user?.id;
         user = session?.user || null;
+        if (!user || user.id !== previousUserId) profileName = "";
+        authReady = true;
         renderProfileMenu();
         if (user) {
           if (event === "PASSWORD_RECOVERY") showPasswordUpdate();
           else if (event === "SIGNED_IN") {
             setConnection("متصل به حساب", true);
-            await loadRemoteProgress();
+            const userId = user.id;
+            setTimeout(() => {
+              if (user?.id !== userId) return;
+              Promise.all([loadProfile(), loadRemoteProgress()]).catch((error) =>
+                console.error("به‌روزرسانی حساب:", error),
+              );
+            }, 0);
           }
         } else {
           setConnection("Supabase آماده است", true);
