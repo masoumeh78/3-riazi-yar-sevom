@@ -9,6 +9,7 @@
     unitNavigation = $("#unit-navigation"),
     courseContent = $("#course-content");
   const STORE = "riazi-yar-sevom-progress-v1";
+  const THEME_STORE = "marsacademy-theme-v1";
   let supabaseClient = null,
     user = null,
     authReady = false,
@@ -30,21 +31,54 @@
   }
   const fa = (n) => new Intl.NumberFormat("fa-IR").format(n);
   function renderStats() {
-    if (!$("#points-total")) return;
-    $("#points-total").textContent = fa(state.points);
-    $("#badges-total").textContent = fa(state.badges.length);
-    $("#lessons-total").textContent = fa(state.lessons);
-    const pct = Math.min(100, Math.round((state.done.length / 8) * 100));
-    $("#progress-percent").textContent = fa(pct) + "٪";
-    $("#progress-ring").style.background =
-      `conic-gradient(#6b5ce7 ${pct * 3.6}deg,#fff 0deg)`;
-    $("#progress-caption").textContent = pct
-      ? `${fa(state.done.length)} بخش از ۸ بخش رو پشت سر گذاشتی. عالیه!`
-      : "هنوز اول راهی؛ اولین تمرینت رو انجام بده!";
+    const points = $("#points-total");
+    const badges = $("#badges-total");
+    const lessons = $("#lessons-total");
+    const topics = $("#topics-total");
+    if (points) points.textContent = fa(state.points);
+    if (badges) badges.textContent = fa(state.badges.length);
+    if (lessons) lessons.textContent = fa(state.lessons);
+    if (topics) topics.textContent = fa(state.done.length);
+    const ring = $("#progress-ring");
+    const percent = $("#progress-percent");
+    if (ring && percent) {
+      const activityCount = Object.keys(questions).length;
+      const pct = Math.min(100, Math.round((state.done.length / activityCount) * 100));
+      percent.textContent = fa(pct) + "٪";
+      ring.style.setProperty("--progress-angle", `${pct * 3.6}deg`);
+      ring.setAttribute("aria-label", `${fa(pct)}٪ پیشرفت فعالیت‌ها`);
+      const caption = $("#progress-caption");
+      if (caption)
+        caption.textContent = pct
+          ? `${fa(state.done.length)} فعالیت از ${fa(activityCount)} فعالیت انجام شده. آفرین!`
+          : "اولین تمرینت رو انجام بده تا پیشرفتت رو ببینی.";
+      document.querySelectorAll("[data-progress-for]").forEach((item) => {
+        const completed = state.done.includes(item.dataset.progressFor);
+        const fill = item.querySelector("i");
+        const label = item.querySelector("small");
+        if (fill) fill.style.width = completed ? "100%" : "0%";
+        if (label) label.textContent = completed ? "انجام‌شده" : "شروع ماجرا";
+      });
+    }
   }
   function setConnection(text, ok = false) {
     $("#connection-status").innerHTML =
       `<i style="background:${ok ? "#32b98b" : "#ffb34e"}"></i>${text}`;
+  }
+  const themeToggle = $("#theme-toggle");
+  if (themeToggle) {
+    const storedTheme = localStorage.getItem(THEME_STORE);
+    if (storedTheme === "dark") document.body.dataset.theme = "dark";
+    themeToggle.setAttribute(
+      "aria-pressed",
+      document.body.dataset.theme === "dark" ? "true" : "false",
+    );
+    themeToggle.addEventListener("click", () => {
+      const dark = document.body.dataset.theme !== "dark";
+      document.body.dataset.theme = dark ? "dark" : "light";
+      localStorage.setItem(THEME_STORE, dark ? "dark" : "light");
+      themeToggle.setAttribute("aria-pressed", dark ? "true" : "false");
+    });
   }
   function openModal(html) {
     content.innerHTML = html;
@@ -1220,6 +1254,51 @@
     .forEach((btn) =>
       btn.addEventListener("click", () => startQuiz(btn.dataset.open)),
     );
+  const searchButton = $("#search-button");
+  if (searchButton) {
+    searchButton.addEventListener("click", () => {
+      function renderSearchResults(query = "") {
+        const needle = query.trim().toLocaleLowerCase();
+        const matches = units
+          .filter((unit) => {
+            if (!needle) return true;
+            return (
+              unit.title.toLocaleLowerCase().includes(needle) ||
+              unit.groups.some(
+                (group) =>
+                  group.title.toLocaleLowerCase().includes(needle) ||
+                  group.activities.some(([, title]) =>
+                    title.toLocaleLowerCase().includes(needle),
+                  ),
+              )
+            );
+          })
+          .slice(0, 7);
+        const results = $("#search-results");
+        if (!results) return;
+        results.innerHTML = matches.length
+          ? matches
+              .map(
+                (unit) =>
+                  `<a class="search-result" href="/learn#unit-${unit.number}"><span>🪐</span><strong>${escapeHtml(unit.title)}</strong></a>`,
+              )
+              .join("")
+          : '<p class="search-empty">نتیجه‌ای پیدا نشد. یک عبارت دیگر رو امتحان کن.</p>';
+      }
+      openModal(
+        '<div class="eyebrow">کاوش در مارس آکادمی</div><h2 id="modal-title">چی یاد بگیریم؟</h2><input class="field search-field" id="unit-search" type="search" placeholder="نام درس یا موضوع را بنویس..." autocomplete="off"><div class="search-results" id="search-results"></div>',
+      );
+      const input = $("#unit-search");
+      renderSearchResults();
+      input.addEventListener("input", () => renderSearchResults(input.value));
+      input.focus();
+    });
+  }
+  $("#notification-button")?.addEventListener("click", () => {
+    openModal(
+      '<div class="eyebrow">پیام‌های مارس آکادمی</div><h2 id="modal-title">اعلان‌ها</h2><p>فعلاً اعلان تازه‌ای نداری. وقتی خبری باشه، همین‌جا می‌بینیش.</p>',
+    );
+  });
   $("#continue-learning")?.addEventListener("click", () =>
     startQuiz("fractions"),
   );
@@ -1244,6 +1323,13 @@
     profileButton.setAttribute("aria-expanded", "true");
   }
   function renderProfileMenu() {
+    const headerName = $("#profile-name");
+    if (headerName) {
+      headerName.textContent =
+        localStorage.getItem("riazi-yar-display-name") ||
+        user?.user_metadata?.display_name ||
+        "دانش‌آموز";
+    }
     if (!authReady) {
       profileMenu.innerHTML =
         '<p class="profile-menu-message">در حال بررسی حساب کاربری…</p>';
