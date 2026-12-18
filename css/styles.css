@@ -1,20 +1,34 @@
 @import url("https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap");
 :root {
+  color-scheme: dark;
+  --ink: #f4f6fb;
+  --muted: #b7c1d0;
+  --purple: #a99cff;
+  --lav: #252c49;
+  --line: #2d3e58;
+  --bg: #07142b;
+  --surface: #10213a;
+  --surface-raised: #172b49;
+  --green: #32b98b;
+  --orange: #ffad59;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
   --ink: #25233d;
   --muted: #77758d;
   --purple: #6b5ce7;
   --lav: #f0edff;
   --line: #eeedf5;
-  --bg: #f8f8fc;
-  --green: #32b98b;
-  --orange: #ffad59;
+  --bg: #fffaf3;
+  --surface: #fff;
+  --surface-raised: #f7f5f0;
 }
 * {
   box-sizing: border-box;
 }
 body {
   margin: 0;
-  background: #fff;
+  background: var(--bg);
   color: var(--ink);
   font-family: "Vazirmatn", Tahoma, sans-serif;
   font-size: 15px;
@@ -1235,12 +1249,12 @@ footer {
   --space-navy: #172b49;
   --solar-yellow: #f4b544;
   --cosmic-blue: #65b8c7;
-  --home-bg: #f7f5f0;
-  --home-card: #fff;
-  --home-ink: #172b49;
-  --home-muted: #748097;
-  --home-line: #eee9e2;
-  --home-shadow: 0 12px 32px rgb(34 43 61 / 8%);
+  --home-bg: #07142b;
+  --home-card: #10213a;
+  --home-ink: #f4f6fb;
+  --home-muted: #b7c1d0;
+  --home-line: #2d3e58;
+  --home-shadow: 0 12px 32px rgb(0 0 0 / 22%);
   min-height: 100vh;
   overflow-x: hidden;
   background: var(--home-bg);
@@ -1510,6 +1524,7 @@ footer {
   inset: 0;
   width: 100%;
   height: 100%;
+  aspect-ratio: 1360 / 768;
   object-fit: cover;
   object-position: center;
   animation: hero-image-float 12s ease-in-out infinite;
@@ -1930,19 +1945,19 @@ footer {
 }
 .destination-fractions {
   --destination-accent: #50a9c5;
-  background: linear-gradient(155deg, #e7f6fc 0%, #f5fbfd 58%, #fff 100%);
+  background: linear-gradient(155deg, #163849 0%, #122a3a 58%, #10213a 100%);
 }
 .destination-multiply {
   --destination-accent: #a356d4;
-  background: linear-gradient(155deg, #f4eafd 0%, #fbf7fe 58%, #fff 100%);
+  background: linear-gradient(155deg, #342747 0%, #241f3d 58%, #10213a 100%);
 }
 .destination-division {
   --destination-accent: #3d9b73;
-  background: linear-gradient(155deg, #e8f6ee 0%, #f5fbf7 58%, #fff 100%);
+  background: linear-gradient(155deg, #1d3d37 0%, #18332e 58%, #10213a 100%);
 }
 .destination-numbers {
   --destination-accent: #e27b45;
-  background: linear-gradient(155deg, #fff0e3 0%, #fff8f1 58%, #fff 100%);
+  background: linear-gradient(155deg, #493025 0%, #322635 58%, #10213a 100%);
 }
 .card-planet {
   position: relative;
@@ -2653,6 +2668,7 @@ footer {
     font-size: 9px;
   }
 }
+
 @media (max-width: 390px) {
   .home-page .app-shell {
     padding-right: 8px;
@@ -3374,5 +3390,270 @@ html.global-navigation-enabled {
     box-shadow: 0 -4px 16px #0003;
     direction: rtl;
     animation: mobile-nav-enter 0.45s ease-out both;
+  }
+}
+
+/* Theme overrides */
+:root[data-theme="dark"] .panel,
+:root[data-theme="dark"] .stat-card,
+:root[data-theme="dark"] .game-tile,
+:root[data-theme="dark"] .profile-menu,
+:root[data-theme="dark"] .unit-sidebar,
+:root[data-theme="dark"] .unit-status-row,
+:root[data-theme="dark"] .unit-card,
+:root[data-theme="dark"] .unit-card-link,
+:root[data-theme="dark"] .status-legend-item,
+:root[data-theme="dark"] .lesson-card,
+:root[data-theme="dark"] .answer-btn,
+:root[data-theme="dark"] .modal,
+:root[data-theme="dark"] .connection {
+  border-color: var(--line);
+  background-color: var(--surface);
+  color: var(--ink);
+}
+:root[data-theme="dark"] .welcome,
+:root[data-theme="dark"] .overall-status,
+:root[data-theme="dark"] .about-unit,
+:root[data-theme="dark"] .question-box {
+  border-color: var(--line);
+  background: var(--surface-raised);
+  color: var(--ink);
+}
+:root[data-theme="dark"] .fractions-card {
+  border-color: #54402e;
+  background: linear-gradient(130deg, #332b29, #172b49 75%);
+}
+:root[data-theme="dark"] .multiply-card {
+  border-color: #294453;
+  background: linear-gradient(130deg, #1a3447, #172b49 75%);
+}
+:root[data-theme="dark"] .unit-sidebar-link:hover,
+:root[data-theme="dark"] .unit-card-link:hover,
+:root[data-theme="dark"] .btn-light,
+:root[data-theme="dark"] .answer-btn:hover {
+  border-color: #596584;
+  background: #1a2c46;
+  color: var(--ink);
+}
+:root[data-theme="dark"] .unit-sidebar-link[aria-current="page"],
+:root[data-theme="dark"] .unit-sidebar-link[aria-current="location"],
+:root[data-theme="dark"] .unit-card-number,
+:root[data-theme="dark"] .unit-sidebar-number,
+:root[data-theme="dark"] .activity-type-symbol,
+:root[data-theme="dark"] .lesson-visual span {
+  border-color: #384765;
+  background: #252c49;
+  color: #c5baff;
+}
+:root[data-theme="dark"] .unit-card-link,
+:root[data-theme="dark"] .answer-btn,
+:root[data-theme="dark"] .field,
+:root[data-theme="dark"] .home-page .modal .field {
+  border: 1px solid var(--line);
+}
+:root[data-theme="dark"] .field,
+:root[data-theme="dark"] .home-page .modal .field,
+:root[data-theme="dark"] .array-preview,
+:root[data-theme="dark"] .modal-close {
+  background: var(--surface);
+  color: var(--ink);
+}
+:root[data-theme="dark"] .profile-menu-actions button {
+  border-color: var(--line);
+  background: #1a2c46;
+  color: var(--ink);
+}
+:root[data-theme="dark"] .profile-menu-actions button:hover {
+  background: #253854;
+}
+:root[data-theme="dark"] .profile-menu-actions .profile-logout {
+  border-color: #674333;
+  background: #382b2d;
+  color: #ffb39e;
+}
+:root[data-theme="dark"] .profile-logout-button {
+  border-color: #674333;
+  background: #382b2d;
+  color: #ffb39e;
+}
+:root[data-theme="dark"] .btn-primary {
+  background: #6b5ce7;
+  color: #fff;
+}
+:root[data-theme="dark"] .auth-message {
+  background: #252c49;
+  color: #d3caff;
+}
+:root[data-theme="dark"] .auth-message.error {
+  background: #3a2a34;
+  color: #ffb39e;
+}
+:root[data-theme="dark"] .password-visibility-toggle {
+  color: #b7c1d0;
+}
+:root[data-theme="dark"] .password-visibility-toggle:hover {
+  background: #252c49;
+  color: #d3caff;
+}
+:root[data-theme="dark"] .soft-pill,
+:root[data-theme="dark"] .level,
+:root[data-theme="dark"] .unit-assessment {
+  border-color: var(--line);
+  background: #202b45;
+  color: #d3caff;
+}
+:root[data-theme="dark"] .about-unit h2,
+:root[data-theme="dark"] .about-unit p,
+:root[data-theme="dark"] .fraction-label,
+:root[data-theme="dark"] .fraction-label i {
+  color: var(--ink);
+}
+:root[data-theme="dark"] .unit-status-row {
+  border-bottom-color: var(--line);
+}
+:root[data-theme="dark"] .status-indicator.status-not-started {
+  border-color: #64748b;
+  background: var(--surface);
+}
+:root[data-theme="dark"] .main-navigation {
+  border-color: var(--line);
+}
+:root[data-theme="dark"] body:not(.home-page) > .app-shell > .main-navigation {
+  background: var(--bg);
+}
+:root[data-theme="dark"] footer {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .home-page .learning-banner {
+  border-color: #35526e;
+  background:
+    radial-gradient(circle at 19% 34%, #b8dafa 0 2px, transparent 3px),
+    radial-gradient(circle at 73% 68%, #ffd27b 0 2px, transparent 3px),
+    linear-gradient(105deg, #163b59, #193b58 55%, #17334f);
+  color: #e4e9f2;
+}
+:root[data-theme="dark"] .home-page .continue-learning-progress-track {
+  background: #ffffff25;
+}
+
+.shared-navbar .theme-toggle {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.18s ease;
+}
+.shared-navbar .theme-toggle:hover {
+  transform: translateY(-1px);
+}
+.shared-navbar .theme-toggle:active {
+  transform: scale(0.94);
+}
+.shared-navbar .theme-toggle:focus-visible {
+  outline: 2px solid #ffbd72;
+  outline-offset: 2px;
+}
+.theme-toggle svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+:root[data-theme="dark"] .theme-icon-light,
+:root[data-theme="light"] .theme-icon-dark {
+  display: none;
+}
+:root[data-theme="light"] .home-page {
+  --home-bg: #f7f5f0;
+  --home-card: #fff;
+  --home-ink: #172b49;
+  --home-muted: #748097;
+  --home-line: #eee9e2;
+  --home-shadow: 0 12px 32px rgb(34 43 61 / 8%);
+}
+:root[data-theme="light"] .destination-fractions {
+  background: linear-gradient(155deg, #e7f6fc 0%, #f5fbfd 58%, #fff 100%);
+}
+:root[data-theme="light"] .destination-multiply {
+  background: linear-gradient(155deg, #f4eafd 0%, #fbf7fe 58%, #fff 100%);
+}
+:root[data-theme="light"] .destination-division {
+  background: linear-gradient(155deg, #e8f6ee 0%, #f5fbf7 58%, #fff 100%);
+}
+:root[data-theme="light"] .destination-numbers {
+  background: linear-gradient(155deg, #fff0e3 0%, #fff8f1 58%, #fff 100%);
+}
+:root[data-theme="light"] .shared-navbar {
+  border-color: #eadfd3;
+  background: #fffaf3;
+  color: var(--ink);
+  box-shadow: 0 8px 24px rgb(34 43 61 / 10%);
+}
+:root[data-theme="light"] .shared-navbar .home-brand .brand-copy strong,
+:root[data-theme="light"] .shared-navbar .profile-button {
+  color: var(--ink);
+}
+:root[data-theme="light"] .shared-navbar .home-navigation a {
+  color: #465469;
+}
+:root[data-theme="light"] .shared-navbar .icon-button {
+  color: #536276;
+}
+:root[data-theme="light"] .shared-navbar .icon-button:hover {
+  background: #f2ebe1;
+}
+:root[data-theme="light"] .shared-navbar .theme-toggle {
+  border-color: #eadfd3;
+  background: #fff;
+  color: #d95b35;
+}
+:root[data-theme="light"] .shared-navbar .theme-toggle:hover {
+  border-color: #e7c9b8;
+  background: #fff3e8;
+}
+:root[data-theme="light"] .shared-navbar .profile-chevron {
+  color: #536276;
+}
+:root[data-theme="light"] .shared-navbar::before {
+  background: #fffaf3;
+}
+:root[data-theme="light"] .mobile-bottom-nav {
+  border-top-color: #eadfd3;
+  background: #fffaf3;
+  box-shadow: 0 -4px 16px rgb(34 43 61 / 10%);
+}
+:root[data-theme="light"] .mobile-bottom-nav-item {
+  color: #647086;
+}
+:root[data-theme="light"] .mobile-bottom-nav-item[aria-current="page"] {
+  color: #bd4d2d;
+}
+:root[data-theme="light"] .mobile-bottom-nav-item:focus-visible {
+  outline-color: #bd4d2d;
+}
+:root[data-theme="light"] body:not(.home-page) > .app-shell > .main-navigation {
+  background: var(--surface);
+}
+:root[data-theme="light"] .space-hero::after {
+  background: linear-gradient(90deg, rgb(3 14 35 / 58%), transparent 72%);
+}
+
+@media (max-width: 760px) {
+  .shared-navbar .theme-toggle {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+  }
+  .shared-navbar .theme-toggle svg {
+    width: 19px;
+    height: 19px;
   }
 }

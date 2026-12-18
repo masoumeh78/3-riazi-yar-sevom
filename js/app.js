@@ -33,6 +33,10 @@
           <button class="icon-button notification-button" id="notification-button" type="button" aria-label="اعلان‌ها" title="اعلان‌ها">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg>
           </button>
+          <button class="icon-button theme-toggle" type="button" aria-pressed="false">
+            <svg class="theme-icon-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>
+            <svg class="theme-icon-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"></path></svg>
+          </button>
           <span class="connection home-connection" id="connection-status" title="وضعیت اتصال حساب" aria-live="polite"><i></i> در حال بررسی اتصال</span>
           <button class="register-button" id="register-button" type="button">ثبت‌نام</button>
           <div class="profile-control" id="profile-control">
@@ -44,7 +48,7 @@
         </div>`;
       if (!home)
         navbar
-          .querySelectorAll(".home-actions > .icon-button")
+          .querySelectorAll(".home-actions > .icon-button:not(.theme-toggle)")
           .forEach((button) => button.remove());
       if (appShell) appShell.prepend(navbar);
       else document.body.prepend(navbar);
@@ -74,6 +78,7 @@
     }
   }
   ensureSharedNavigation();
+  window.MarsAcademyTheme.setupToggle();
   const modal = $("#modal-backdrop"),
     content = $("#modal-content"),
     registerButton = $("#register-button"),
