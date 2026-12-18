@@ -1514,7 +1514,7 @@
       registerButton.hidden = Boolean(user);
       registerButton.disabled = !authReady || !supabaseClient;
     }
-    if (profileControl) profileControl.hidden = false;
+    if (profileControl) profileControl.hidden = !user;
     const headerName = $("#profile-name");
     const name = profileName || "در حال بررسی…";
     if (headerName) headerName.textContent = user ? name : "پروفایل";

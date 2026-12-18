@@ -14,7 +14,7 @@
   root.dataset.theme = theme;
   const initialThemeColor = document.querySelector('meta[name="theme-color"]');
   if (initialThemeColor) {
-    initialThemeColor.content = theme === "dark" ? "#07142b" : "#fffaf3";
+    initialThemeColor.content = theme === "dark" ? "#07142b" : "#f1eee7";
   }
 
   function updateHeroImage() {
@@ -41,7 +41,7 @@
     updateHeroImage();
 
     const themeColor = document.querySelector('meta[name="theme-color"]');
-    if (themeColor) themeColor.content = theme === "dark" ? "#07142b" : "#fffaf3";
+    if (themeColor) themeColor.content = theme === "dark" ? "#07142b" : "#f1eee7";
 
     try {
       localStorage.setItem(STORAGE_KEY, theme);
