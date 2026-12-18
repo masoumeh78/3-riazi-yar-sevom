@@ -1586,9 +1586,9 @@ footer {
   position: relative;
   z-index: 3;
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(330px, 0.95fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 22px;
-  margin: -4px 3.2% 20px;
+  margin: 16px 0 20px;
   direction: ltr;
 }
 .dashboard-panel {
@@ -1659,6 +1659,15 @@ footer {
   transform: translateY(-3px);
   box-shadow: 0 9px 20px rgb(30 45 68 / 10%);
 }
+@media (hover: hover) {
+  .destination-card:hover .card-planet {
+    scale: 1.04;
+  }
+}
+.destination-card:focus-visible {
+  outline: 2px solid var(--cosmic-blue);
+  outline-offset: 3px;
+}
 .destination-fractions {
   background: linear-gradient(155deg, #e6f5ff, var(--home-card) 75%);
 }
@@ -1672,72 +1681,33 @@ footer {
   background: linear-gradient(155deg, #fff0df, var(--home-card) 75%);
 }
 .card-planet {
-  position: relative;
-  width: 91px;
-  height: 91px;
-  flex: 0 0 91px;
-  margin: 2px 0 7px;
-  border: 2px solid #ffffff99;
-  border-radius: 50%;
-  box-shadow:
-    inset -13px -13px 15px #172b492b,
-    0 8px 15px #394b681c;
+  width: 152px;
+  height: 152px;
+  flex: 0 0 152px;
+  margin: 2px 0 5px;
+  object-fit: contain;
+  animation: destination-planet-float 6.4s ease-in-out infinite;
 }
-.card-planet::before,
-.card-planet::after,
-.card-planet i {
-  position: absolute;
-  border-radius: 50%;
-  content: "";
+.destination-card:nth-child(2) .card-planet {
+  animation-delay: -1.6s;
+  animation-duration: 7.1s;
 }
-.card-planet::before {
-  top: 24%;
-  left: 20%;
-  width: 15px;
-  height: 12px;
-  background: #ffffff39;
+.destination-card:nth-child(3) .card-planet {
+  animation-delay: -3.2s;
+  animation-duration: 6.8s;
 }
-.card-planet::after {
-  right: 17%;
-  bottom: 21%;
-  width: 20px;
-  height: 15px;
-  background: #09284c22;
+.destination-card:nth-child(4) .card-planet {
+  animation-delay: -4.8s;
+  animation-duration: 7.4s;
 }
-.card-planet i {
-  top: 53%;
-  left: 48%;
-  width: 11px;
-  height: 9px;
-  background: #09284c26;
-}
-.card-planet-blue {
-  background:
-    radial-gradient(ellipse at 28% 35%, #8cd8ee 0 13%, transparent 14%),
-    radial-gradient(ellipse at 68% 63%, #328ac1 0 14%, transparent 15%),
-    repeating-linear-gradient(165deg, transparent 0 18px, #eafcff66 19px 22px),
-    linear-gradient(145deg, #68c9e8, #2473be);
-}
-.card-planet-purple {
-  background:
-    radial-gradient(ellipse at 28% 35%, #dfa8f5 0 13%, transparent 14%),
-    radial-gradient(ellipse at 68% 63%, #8035ae 0 14%, transparent 15%),
-    repeating-linear-gradient(165deg, transparent 0 18px, #ffe2ff5c 19px 22px),
-    linear-gradient(145deg, #cf83e4, #793cb1);
-}
-.card-planet-green {
-  background:
-    radial-gradient(ellipse at 28% 35%, #b5edb0 0 13%, transparent 14%),
-    radial-gradient(ellipse at 68% 63%, #38a279 0 14%, transparent 15%),
-    repeating-linear-gradient(165deg, transparent 0 18px, #edfff35c 19px 22px),
-    linear-gradient(145deg, #85d29a, #27876d);
-}
-.card-planet-orange {
-  background:
-    radial-gradient(ellipse at 28% 35%, #ffc17a 0 13%, transparent 14%),
-    radial-gradient(ellipse at 68% 63%, #b84129 0 14%, transparent 15%),
-    repeating-linear-gradient(165deg, transparent 0 18px, #fff0cc5c 19px 22px),
-    linear-gradient(145deg, #ff9a4f, #d74b2c);
+@keyframes destination-planet-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -4px;
+  }
 }
 .destination-card h3 {
   margin: 0;
@@ -1758,15 +1728,12 @@ footer {
   line-clamp: 2;
 }
 .destination-progress {
-  display: flex;
   width: 100%;
-  align-items: center;
-  gap: 5px;
   margin-top: auto;
 }
 .destination-progress > span {
+  display: block;
   height: 6px;
-  flex: 1;
   overflow: hidden;
   border-radius: 8px;
   background: color-mix(in srgb, var(--home-line), var(--home-muted) 9%);
@@ -1778,11 +1745,6 @@ footer {
   border-radius: inherit;
   background: var(--cosmic-blue);
   transition: width 0.3s;
-}
-.destination-progress small {
-  color: var(--home-muted);
-  font-size: 9px;
-  white-space: nowrap;
 }
 .destination-multiply .destination-progress > span i {
   background: #a356d4;
@@ -2096,7 +2058,6 @@ footer {
     padding: 0 12px;
   }
   .dashboard-grid {
-    grid-template-columns: minmax(0, 1.65fr) minmax(285px, 1fr);
     gap: 14px;
   }
   .dashboard-panel {
@@ -2111,9 +2072,9 @@ footer {
     padding-left: 6px;
   }
   .card-planet {
-    width: 78px;
-    height: 78px;
-    flex-basis: 78px;
+    width: 136px;
+    height: 136px;
+    flex-basis: 136px;
   }
   .progress-content {
     gap: 9px;
@@ -2244,7 +2205,7 @@ footer {
   .dashboard-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 13px;
-    margin: -2px 2px 15px;
+    margin: 12px 0 15px;
   }
   .dashboard-panel {
     border-radius: 23px;
@@ -2257,8 +2218,8 @@ footer {
     font-size: 17px;
   }
   .destination-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 9px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
   }
   .destination-card {
     min-height: 199px;
@@ -2266,16 +2227,16 @@ footer {
     border-radius: 18px;
   }
   .card-planet {
-    width: 82px;
-    height: 82px;
-    flex-basis: 82px;
+    width: 136px;
+    height: 136px;
+    flex-basis: 136px;
     margin-top: 0;
   }
   .destination-card h3 {
     font-size: 13px;
   }
   .destination-card p {
-    font-size: 10px;
+    font-size: 11px;
   }
   .progress-content {
     grid-template-columns: minmax(100px, 0.8fr) minmax(0, 1.2fr);

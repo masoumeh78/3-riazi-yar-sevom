@@ -56,14 +56,13 @@
         caption.textContent = pct
           ? `${fa(state.done.length)} فعالیت از ${fa(activityCount)} فعالیت انجام شده. آفرین!`
           : "اولین تمرینت رو انجام بده تا پیشرفتت رو ببینی.";
-      document.querySelectorAll("[data-progress-for]").forEach((item) => {
-        const completed = state.done.includes(item.dataset.progressFor);
-        const fill = item.querySelector("i");
-        const label = item.querySelector("small");
-        if (fill) fill.style.width = completed ? "100%" : "0%";
-        if (label) label.textContent = completed ? "انجام‌شده" : "شروع ماجرا";
-      });
     }
+    document.querySelectorAll("[data-progress-for]").forEach((item) => {
+      const completed = state.done.includes(item.dataset.progressFor);
+      const fill = item.querySelector("i");
+      if (fill) fill.style.width = completed ? "100%" : "0%";
+      item.setAttribute("aria-valuenow", completed ? "100" : "0");
+    });
   }
   function setConnection(text, ok = false) {
     $("#connection-status").innerHTML =
