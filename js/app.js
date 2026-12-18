@@ -61,6 +61,8 @@
       const completed = state.done.includes(item.dataset.progressFor);
       const fill = item.querySelector("i");
       if (fill) fill.style.width = completed ? "100%" : "0%";
+      const value = item.querySelector(".destination-progress-value");
+      if (value) value.textContent = fa(completed ? 100 : 0) + "٪";
       item.setAttribute("aria-valuenow", completed ? "100" : "0");
     });
   }

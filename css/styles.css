@@ -1605,7 +1605,7 @@ footer {
   align-items: center;
   justify-content: space-between;
   min-height: 31px;
-  margin-bottom: 15px;
+  margin-bottom: 18px;
 }
 .heading-title {
   display: flex;
@@ -1619,14 +1619,37 @@ footer {
   font-weight: 800;
 }
 .heading-planet {
-  font-size: 21px;
+  display: block;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 4px rgb(23 43 73 / 12%));
 }
 .view-all {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  padding: 0 11px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--mars-orange), white 93%);
   color: var(--mars-orange);
   font-size: 11px;
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.18s ease;
+}
+.view-all:hover {
+  transform: translateY(-2px);
+  background: var(--mars-orange);
+  color: #fff;
+}
+.view-all:focus-visible {
+  outline: 2px solid var(--mars-orange);
+  outline-offset: 3px;
 }
 .view-all span {
   margin-right: 4px;
@@ -1635,33 +1658,55 @@ footer {
 .destination-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
+  gap: 14px;
 }
 .destination-card {
   position: relative;
   display: flex;
   min-width: 0;
-  min-height: 216px;
+  min-height: 286px;
   flex-direction: column;
   align-items: center;
   overflow: hidden;
-  padding: 14px 9px 10px;
-  border: 1px solid var(--home-line);
-  border-radius: 22px;
+  padding: 15px 14px 13px;
+  border: 1px solid color-mix(in srgb, var(--destination-accent), white 84%);
+  border-radius: 24px;
   color: var(--home-ink);
   text-align: center;
   text-decoration: none;
   transition:
-    transform 0.2s,
-    box-shadow 0.2s;
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+.destination-card::before {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  width: 160px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--destination-accent), transparent 87%) 0,
+    color-mix(in srgb, var(--destination-accent), transparent 94%) 58%,
+    transparent 72%
+  );
+  content: "";
+  pointer-events: none;
+  transform: translateX(-50%);
 }
 .destination-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 9px 20px rgb(30 45 68 / 10%);
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--destination-accent), white 64%);
+  box-shadow: 0 16px 30px rgb(30 45 68 / 14%);
+}
+.destination-card:active {
+  transform: translateY(-1px) scale(0.99);
 }
 @media (hover: hover) {
   .destination-card:hover .card-planet {
-    scale: 1.04;
+    scale: 1.05;
   }
 }
 .destination-card:focus-visible {
@@ -1669,23 +1714,30 @@ footer {
   outline-offset: 3px;
 }
 .destination-fractions {
-  background: linear-gradient(155deg, #e6f5ff, var(--home-card) 75%);
+  --destination-accent: #50a9c5;
+  background: linear-gradient(155deg, #e7f6fc 0%, #f5fbfd 58%, #fff 100%);
 }
 .destination-multiply {
-  background: linear-gradient(155deg, #f5eaff, var(--home-card) 75%);
+  --destination-accent: #a356d4;
+  background: linear-gradient(155deg, #f4eafd 0%, #fbf7fe 58%, #fff 100%);
 }
 .destination-division {
-  background: linear-gradient(155deg, #e7f8ee, var(--home-card) 75%);
+  --destination-accent: #3d9b73;
+  background: linear-gradient(155deg, #e8f6ee 0%, #f5fbf7 58%, #fff 100%);
 }
 .destination-numbers {
-  background: linear-gradient(155deg, #fff0df, var(--home-card) 75%);
+  --destination-accent: #e27b45;
+  background: linear-gradient(155deg, #fff0e3 0%, #fff8f1 58%, #fff 100%);
 }
 .card-planet {
-  width: 152px;
-  height: 152px;
-  flex: 0 0 152px;
-  margin: 2px 0 5px;
+  position: relative;
+  z-index: 1;
+  width: 166px;
+  height: 166px;
+  flex: 0 0 166px;
+  margin: 0 0 7px;
   object-fit: contain;
+  filter: drop-shadow(0 8px 8px rgb(23 43 73 / 13%));
   animation: destination-planet-float 6.4s ease-in-out infinite;
 }
 .destination-card:nth-child(2) .card-planet {
@@ -1710,50 +1762,59 @@ footer {
   }
 }
 .destination-card h3 {
+  position: relative;
+  z-index: 1;
   margin: 0;
   color: var(--home-ink);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 800;
 }
 .destination-card p {
+  position: relative;
+  z-index: 1;
   display: -webkit-box;
   min-height: 30px;
   overflow: hidden;
-  margin: 3px 0 8px;
+  margin: 5px 0 12px;
   color: var(--home-muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.7;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
 }
 .destination-progress {
+  position: relative;
+  z-index: 1;
+  display: flex;
   width: 100%;
+  align-items: center;
+  gap: 9px;
   margin-top: auto;
 }
-.destination-progress > span {
+.destination-progress > span:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
   display: block;
-  height: 6px;
+  height: 8px;
   overflow: hidden;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--home-line), var(--home-muted) 9%);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--destination-accent), white 88%);
 }
 .destination-progress > span i {
   display: block;
   width: 0;
   height: 100%;
   border-radius: inherit;
-  background: var(--cosmic-blue);
-  transition: width 0.3s;
+  background: var(--destination-accent);
+  transition: width 0.3s ease;
 }
-.destination-multiply .destination-progress > span i {
-  background: #a356d4;
-}
-.destination-division .destination-progress > span i {
-  background: #3d9b73;
-}
-.destination-numbers .destination-progress > span i {
-  background: var(--mars-orange);
+.destination-progress > .destination-progress-value {
+  flex: 0 0 auto;
+  color: var(--destination-accent);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
 }
 .progress-panel {
   display: flex;
@@ -2064,17 +2125,18 @@ footer {
     padding: 17px 14px;
   }
   .destination-grid {
-    gap: 7px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
   .destination-card {
-    min-height: 202px;
-    padding-right: 6px;
-    padding-left: 6px;
+    min-height: 270px;
+    padding-right: 10px;
+    padding-left: 10px;
   }
   .card-planet {
-    width: 136px;
-    height: 136px;
-    flex-basis: 136px;
+    width: 152px;
+    height: 152px;
+    flex-basis: 152px;
   }
   .progress-content {
     gap: 9px;
@@ -2218,25 +2280,41 @@ footer {
     font-size: 17px;
   }
   .destination-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
   }
   .destination-card {
-    min-height: 199px;
-    padding: 10px 8px 9px;
-    border-radius: 18px;
+    min-height: 248px;
+    padding: 11px 9px 10px;
+    border-radius: 22px;
+  }
+  .destination-card::before {
+    top: 13px;
+    width: 124px;
   }
   .card-planet {
-    width: 136px;
-    height: 136px;
-    flex-basis: 136px;
-    margin-top: 0;
+    width: 116px;
+    height: 116px;
+    flex-basis: 116px;
+    margin-bottom: 6px;
   }
   .destination-card h3 {
-    font-size: 13px;
+    font-size: 14px;
   }
   .destination-card p {
-    font-size: 11px;
+    min-height: 38px;
+    margin: 4px 0 9px;
+    font-size: 10px;
+    line-height: 1.8;
+  }
+  .destination-progress {
+    gap: 6px;
+  }
+  .destination-progress > span {
+    height: 7px;
+  }
+  .destination-progress-value {
+    font-size: 9px;
   }
   .progress-content {
     grid-template-columns: minmax(100px, 0.8fr) minmax(0, 1.2fr);
@@ -2330,6 +2408,20 @@ footer {
   }
   .calendar-button {
     margin-right: 0;
+  }
+}
+@media (max-width: 359px) {
+  .home-page #learning-destinations .destination-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home-page #learning-destinations .destination-card {
+    min-height: 270px;
+    padding: 12px 12px 11px;
+  }
+  .home-page #learning-destinations .card-planet {
+    width: 142px;
+    height: 142px;
+    flex-basis: 142px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
