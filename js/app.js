@@ -65,6 +65,80 @@
       if (value) value.textContent = fa(completed ? 100 : 0) + "٪";
       item.setAttribute("aria-valuenow", completed ? "100" : "0");
     });
+    renderContinueLearning();
+  }
+  function renderContinueLearning() {
+    const container = $("#continue-learning-state");
+    if (!container) return;
+
+    const exercisesById = new Map(
+      units.flatMap((unit) =>
+        getUnitExercises(unit).map((activity) => [
+          activity.id,
+          { ...activity, unit },
+        ]),
+      ),
+    );
+    const completedExercises = new Set(
+      (Array.isArray(state.done) ? state.done : []).filter((id) =>
+        exercisesById.has(id),
+      ),
+    );
+    const latestActivityId = (Array.isArray(state.done) ? state.done : [])
+      .slice()
+      .reverse()
+      .find((id) => exercisesById.has(id));
+
+    let markup;
+    if (latestActivityId) {
+      const { unit, title } = exercisesById.get(latestActivityId);
+      const exercises = getUnitExercises(unit);
+      const completedCount = exercises.filter(({ id }) =>
+        completedExercises.has(id),
+      ).length;
+      const progress = Math.round((completedCount / exercises.length) * 100);
+
+      markup = `<span class="continue-learning-label">آخرین درس با فعالیت ثبت‌شده</span>
+        <h3>واحد ${fa(unit.number)}: ${escapeHtml(unit.title)}</h3>
+        <p class="continue-learning-activity"><strong>آخرین فعالیت ثبت‌شده:</strong> ${escapeHtml(title)}</p>
+        <div class="continue-learning-progress">
+          <div class="continue-learning-progress-heading">
+            <span>پیشرفت تمرین‌های این درس</span><strong>${fa(progress)}٪</strong>
+          </div>
+          <div class="continue-learning-progress-track" role="progressbar"
+            aria-label="پیشرفت تمرین‌های واحد ${fa(unit.number)}: ${escapeHtml(unit.title)}"
+            aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}">
+            <span style="width: ${progress}%"></span>
+          </div>
+        </div>
+        <a class="continue-learning-action" href="/learn#unit-${unit.number}">
+          <span>ادامه از همین‌جا</span><span aria-hidden="true">←</span>
+        </a>`;
+    } else if (Array.isArray(state.done) && state.done.length) {
+      const suggestedUnit = units[0];
+      markup = `<span class="continue-learning-label">یک پیشنهاد برای قدم بعدی</span>
+        <h3>حالا وقت شروع یک درس تازه است!</h3>
+        <p>فعالیت‌هایت ذخیره شده‌اند؛ برای یادگیری درس‌ها از ${escapeHtml(suggestedUnit.title)} شروع کن.</p>
+        <a class="continue-learning-action" href="/learn#unit-${suggestedUnit.number}">
+          <span>شروع ${escapeHtml(suggestedUnit.title)}</span><span aria-hidden="true">←</span>
+        </a>`;
+    } else {
+      const suggestedUnit = units[0];
+      markup = `<h3>هنوز سفری را شروع نکرده‌ای!</h3>
+        <p>مقصدهای یادگیری را ببین و اولین درس ریاضی‌ات را با شادی شروع کن.</p>
+        <a class="continue-learning-action" href="/learn#unit-${suggestedUnit.number}">
+          <span>شروع ماجراجویی</span><span aria-hidden="true">←</span>
+        </a>`;
+    }
+
+    if (container.innerHTML === markup) return;
+    container.classList.add("is-updating");
+    container.innerHTML = markup;
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        container.classList.remove("is-updating");
+      }),
+    );
   }
   function setConnection(text, ok = false) {
     $("#connection-status").innerHTML =
@@ -947,10 +1021,14 @@
     return allProficient ? "proficient" : "attempted";
   }
   function getUnitExercises(unit) {
+    let exerciseNumber = 0;
     return unit.groups.flatMap(({ activities }) =>
       activities
         .filter(([type]) => type === "exercise")
-        .map(([, title]) => title),
+        .map(([, title]) => ({
+          id: `unit-${unit.number}-exercise-${++exerciseNumber}`,
+          title,
+        })),
     );
   }
   function renderStatusIndicator(status) {
@@ -1020,9 +1098,8 @@
     const exercises = getUnitExercises(unit);
     let quizNumber = 0;
     const boxes = [];
-    exercises.forEach((title, index) => {
+    exercises.forEach(({ title, id }, index) => {
       const exerciseNumber = index + 1;
-      const id = `unit-${unit.number}-exercise-${exerciseNumber}`;
       const status = getActivityStatus(id);
       boxes.push(
         renderStatusBox(
@@ -1152,6 +1229,30 @@
     const targetId = location.hash.slice(1);
     const target = targetId ? document.getElementById(targetId) : null;
     if (target) target.scrollIntoView();
+  }
+
+  function setupContinueLearningReveal() {
+    const section = $("#continue-learning-section");
+    if (!section) return;
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    if (reduceMotion || !("IntersectionObserver" in window)) {
+      section.classList.add("is-visible");
+      return;
+    }
+
+    section.classList.add("reveal-pending");
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        section.classList.remove("reveal-pending");
+        section.classList.add("is-visible");
+        observer.unobserve(section);
+      },
+      { threshold: 0.12 },
+    );
+    observer.observe(section);
   }
 
   if (learnPage) {
@@ -1289,9 +1390,6 @@
       '<div class="eyebrow">پیام‌های مارس آکادمی</div><h2 id="modal-title">اعلان‌ها</h2><p>فعلاً اعلان تازه‌ای نداری. وقتی خبری باشه، همین‌جا می‌بینیش.</p>',
     );
   });
-  $("#continue-learning")?.addEventListener("click", () =>
-    startQuiz("fractions"),
-  );
   profileButton.addEventListener("click", () => {
     if (profileMenu.hidden) openProfileMenu();
     else closeProfileMenu();
@@ -1717,5 +1815,6 @@
   }
   renderStats();
   renderRoute();
+  setupContinueLearningReveal();
   initSupabase();
 })();

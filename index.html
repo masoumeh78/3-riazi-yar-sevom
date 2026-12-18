@@ -91,7 +91,6 @@
                 </svg>
               </span>
               <span class="profile-name" id="profile-name">دانش‌آموز</span>
-              <span class="profile-chevron" aria-hidden="true">⌄</span>
             </button>
             <div class="profile-menu" id="profile-menu" hidden></div>
           </div>
@@ -124,6 +123,44 @@
         </section>
 
         <section class="dashboard-grid" aria-label="داشبورد یادگیری">
+          <section
+            class="continue-learning-panel dashboard-panel"
+            id="continue-learning-section"
+            aria-labelledby="continue-learning-title"
+          >
+            <div class="continue-learning-content">
+              <div class="continue-learning-copy">
+                <div class="continue-learning-eyebrow">
+                  <span aria-hidden="true">✦</span> سفر یادگیری تو
+                </div>
+                <h2 id="continue-learning-title">ادامه‌ی یادگیری</h2>
+                <div
+                  class="continue-learning-state"
+                  id="continue-learning-state"
+                  aria-live="polite"
+                >
+                  <h3>هنوز سفری را شروع نکرده‌ای!</h3>
+                  <p>
+                    مقصدهای یادگیری را ببین و اولین درس ریاضی‌ات را با شادی
+                    شروع کن.
+                  </p>
+                  <a class="continue-learning-action" href="/learn#unit-1">
+                    <span>شروع ماجراجویی</span>
+                    <span aria-hidden="true">←</span>
+                  </a>
+                </div>
+              </div>
+              <div class="continue-learning-art" aria-hidden="true">
+                <img
+                  src="assets/images/planets/mars.png"
+                  alt=""
+                  width="180"
+                  height="180"
+                  loading="lazy"
+                />
+              </div>
+            </div>
+          </section>
           <section
             class="destination-panel dashboard-panel"
             id="learning-destinations"
