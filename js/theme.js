@@ -14,7 +14,15 @@
   root.dataset.theme = theme;
   const initialThemeColor = document.querySelector('meta[name="theme-color"]');
   if (initialThemeColor) {
-    initialThemeColor.content = theme === "dark" ? "#07142b" : "#f1eee7";
+    const isHomePage =
+      location.pathname === "/" || location.pathname === "/index.html";
+    initialThemeColor.content = isHomePage
+      ? theme === "dark"
+        ? "#303841"
+        : "#FFFFFF"
+      : theme === "dark"
+        ? "#07142b"
+        : "#f1eee7";
   }
 
   function updateHeroImage() {
@@ -41,7 +49,17 @@
     updateHeroImage();
 
     const themeColor = document.querySelector('meta[name="theme-color"]');
-    if (themeColor) themeColor.content = theme === "dark" ? "#07142b" : "#f1eee7";
+    if (themeColor) {
+      const isHomePage =
+        location.pathname === "/" || location.pathname === "/index.html";
+      themeColor.content = isHomePage
+        ? theme === "dark"
+          ? "#303841"
+          : "#FFFFFF"
+        : theme === "dark"
+          ? "#07142b"
+          : "#f1eee7";
+    }
 
     try {
       localStorage.setItem(STORAGE_KEY, theme);

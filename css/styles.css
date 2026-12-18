@@ -1515,11 +1515,12 @@ footer {
   overflow: hidden;
   border: 0;
   border-radius: 0;
-  background: #06132d;
+  /* background: #06132d; */
   color: #fff;
 }
 .space-hero-image {
   position: absolute;
+  border-radius: 30px;
   z-index: 0;
   inset: 0;
   width: 100%;
@@ -2458,6 +2459,7 @@ footer {
   }
   .space-hero-image {
     position: static;
+    border-radius: 0;
     display: block;
     width: 146%;
     height: auto;
@@ -2468,6 +2470,8 @@ footer {
     display: none;
   }
   .hero-copy {
+    border-radius: 30px;
+    top: -35px;
     position: relative;
     inset: auto;
     width: auto;
@@ -3574,10 +3578,24 @@ html.global-navigation-enabled {
 :root[data-theme="light"] .home-page {
   --home-bg: #ffffff;
   --home-card: #ffffff;
-  --home-ink: #172b49;
-  --home-muted: #748097;
-  --home-line: #eee9e2;
+  --home-ink: #303841;
+  --home-muted: #303841;
+  --home-line: #efe8dd;
+  --mars-orange: #ff653f;
+  --solar-yellow: #76abae;
+  --cosmic-blue: #76abae;
   --home-shadow: 0 12px 32px rgb(34 43 61 / 8%);
+}
+:root[data-theme="dark"] .home-page {
+  --home-bg: #07142b;
+  --home-card: #151e34;
+  --home-ink: #ffffff;
+  --home-muted: #ffffff;
+  --home-line: #303841;
+  --mars-orange: #ff653f;
+  --solar-yellow: #ffc85c;
+  --cosmic-blue: #ffc85c;
+  --home-shadow: 0 12px 32px rgb(48 56 65 / 22%);
 }
 :root[data-theme="light"] .destination-fractions {
   background: linear-gradient(155deg, #e7f6fc 0%, #f5fbfd 58%, #fff 100%);
@@ -3710,4 +3728,212 @@ html.global-navigation-enabled {
 :root[data-theme="light"] .about-unit {
   background: #ffffff;
   color: var(--ink);
+}
+
+/* Revised exact Home page theme palette */
+:root[data-theme="light"] .home-page .dashboard-panel,
+:root[data-theme="light"] .home-page .practice-strip,
+:root[data-theme="light"] .home-page .practice-game,
+:root[data-theme="light"] .home-page .progress-panel,
+:root[data-theme="light"] .home-page .destination-card,
+:root[data-theme="light"] .home-page .continue-learning-panel,
+:root[data-theme="light"] .home-page .modal,
+:root[data-theme="light"] .home-page .profile-menu {
+  background: #ffffff;
+  color: #303841;
+}
+
+:root[data-theme="dark"] .home-page .dashboard-panel,
+:root[data-theme="dark"] .home-page .practice-strip,
+:root[data-theme="dark"] .home-page .practice-game,
+:root[data-theme="dark"] .home-page .progress-panel,
+:root[data-theme="dark"] .home-page .destination-card,
+:root[data-theme="dark"] .home-page .continue-learning-panel,
+:root[data-theme="dark"] .home-page .modal,
+:root[data-theme="dark"] .home-page .profile-menu {
+  background: #151e34;
+  color: #ffffff;
+}
+
+:root[data-theme="light"] .home-page .learning-banner {
+  background: #efe8dd;
+  color: #303841;
+}
+
+:root[data-theme="dark"] .home-page .learning-banner {
+  background: #303841;
+  color: #ffffff;
+}
+
+:root[data-theme="light"] .home-page .space-hero {
+  background: #ffffff;
+}
+
+:root[data-theme="light"] .home-page .space-hero::after,
+:root[data-theme="dark"] .home-page .space-hero::after {
+  background: transparent;
+}
+
+:root[data-theme="light"] .home-page .destination-fractions,
+:root[data-theme="light"] .home-page .destination-multiply,
+:root[data-theme="light"] .home-page .destination-division,
+:root[data-theme="light"] .home-page .destination-numbers {
+  background: #ffffff;
+  --destination-accent: #76abae;
+}
+
+:root[data-theme="dark"] .home-page .destination-fractions,
+:root[data-theme="dark"] .home-page .destination-multiply,
+:root[data-theme="dark"] .home-page .destination-division,
+:root[data-theme="dark"] .home-page .destination-numbers {
+  background: #151e34;
+  --destination-accent: #ffc85c;
+}
+
+:root[data-theme="light"] .home-page h1,
+:root[data-theme="light"] .home-page h2,
+:root[data-theme="light"] .home-page h3,
+:root[data-theme="light"] .home-page p,
+:root[data-theme="light"] .home-page small,
+:root[data-theme="light"] .home-page strong,
+:root[data-theme="light"] .home-page label,
+:root[data-theme="light"] .home-page footer,
+:root[data-theme="light"] .home-page footer b,
+:root[data-theme="light"] .home-page .practice-heading > div > span,
+:root[data-theme="light"] .home-page .continue-learning-progress-heading,
+:root[data-theme="light"] .home-page .continue-learning-progress-heading strong,
+:root[data-theme="light"] .home-page .profile-menu-email,
+:root[data-theme="light"] .home-page .profile-menu-message,
+:root[data-theme="light"] .home-page .profile-menu-name,
+:root[data-theme="light"] .home-page .modal p {
+  color: #303841;
+}
+
+:root[data-theme="dark"] .home-page h1,
+:root[data-theme="dark"] .home-page h2,
+:root[data-theme="dark"] .home-page h3,
+:root[data-theme="dark"] .home-page p,
+:root[data-theme="dark"] .home-page small,
+:root[data-theme="dark"] .home-page strong,
+:root[data-theme="dark"] .home-page label,
+:root[data-theme="dark"] .home-page footer,
+:root[data-theme="dark"] .home-page footer b,
+:root[data-theme="dark"] .home-page .practice-heading > div > span,
+:root[data-theme="dark"] .home-page .continue-learning-progress-heading,
+:root[data-theme="dark"] .home-page .continue-learning-progress-heading strong,
+:root[data-theme="dark"] .home-page .profile-menu-email,
+:root[data-theme="dark"] .home-page .profile-menu-message,
+:root[data-theme="dark"] .home-page .profile-menu-name,
+:root[data-theme="dark"] .home-page .modal p {
+  color: #ffffff;
+}
+
+:root[data-theme="light"] .home-page .hero-copy h1 em,
+:root[data-theme="light"] .home-page .view-all,
+:root[data-theme="light"] .home-page .destination-progress-value,
+:root[data-theme="light"] .home-page .progress-heading-icon,
+:root[data-theme="dark"] .home-page .hero-copy h1 em,
+:root[data-theme="dark"] .home-page .view-all,
+:root[data-theme="dark"] .home-page .destination-progress-value,
+:root[data-theme="dark"] .home-page .progress-heading-icon {
+  color: #ff653f;
+}
+
+:root[data-theme="light"] .home-page .hero-eyebrow,
+:root[data-theme="light"] .home-page .practice-spark,
+:root[data-theme="light"] .home-page .banner-spark,
+:root[data-theme="light"] .home-page .continue-learning-eyebrow,
+:root[data-theme="light"] .home-page .continue-learning-label,
+:root[data-theme="light"] .home-page .continue-learning-progress-heading strong,
+:root[data-theme="light"] .home-page .progress-stats strong i {
+  color: #76abae;
+}
+
+:root[data-theme="dark"] .home-page .hero-eyebrow,
+:root[data-theme="dark"] .home-page .practice-spark,
+:root[data-theme="dark"] .home-page .banner-spark,
+:root[data-theme="dark"] .home-page .continue-learning-eyebrow,
+:root[data-theme="dark"] .home-page .continue-learning-label,
+:root[data-theme="dark"] .home-page .continue-learning-progress-heading strong,
+:root[data-theme="dark"] .home-page .progress-stats strong i {
+  color: #ffc85c;
+}
+
+:root[data-theme="light"] .home-page .hero-eyebrow i {
+  color: #76abae;
+  background: #76abae;
+  box-shadow: none;
+}
+
+:root[data-theme="dark"] .home-page .hero-eyebrow i {
+  color: #ffc85c;
+  background: #ffc85c;
+  box-shadow: none;
+}
+
+:root[data-theme="light"] .home-page .continue-learning-panel::after {
+  color: #76abae;
+}
+
+:root[data-theme="dark"] .home-page .continue-learning-panel::after {
+  color: #ffc85c;
+}
+
+:root[data-theme="light"] .home-page .primary-cta,
+:root[data-theme="light"] .home-page .calendar-button,
+:root[data-theme="light"] .home-page .continue-learning-action,
+:root[data-theme="light"] .home-page .register-button,
+:root[data-theme="dark"] .home-page .primary-cta,
+:root[data-theme="dark"] .home-page .calendar-button,
+:root[data-theme="dark"] .home-page .continue-learning-action,
+:root[data-theme="dark"] .home-page .register-button {
+  background: #ff653f;
+  color: #303841;
+}
+
+:root[data-theme="light"] .home-page .continue-learning-progress-track,
+:root[data-theme="light"] .home-page .destination-progress > span:first-child {
+  background: #efe8dd;
+}
+
+:root[data-theme="dark"] .home-page .continue-learning-progress-track,
+:root[data-theme="dark"] .home-page .destination-progress > span:first-child {
+  background: #303841;
+}
+
+:root[data-theme="light"] .home-page .continue-learning-progress-track > span,
+:root[data-theme="light"] .home-page .destination-progress > span i {
+  background: #76abae;
+}
+
+:root[data-theme="dark"] .home-page .continue-learning-progress-track > span,
+:root[data-theme="dark"] .home-page .destination-progress > span i {
+  background: #ffc85c;
+}
+
+:root[data-theme="light"] .home-page .progress-ring {
+  background: conic-gradient(#76abae var(--progress-angle, 0deg), #efe8dd 0deg);
+}
+
+:root[data-theme="dark"] .home-page .progress-ring {
+  background: conic-gradient(#ffc85c var(--progress-angle, 0deg), #303841 0deg);
+}
+
+:root[data-theme="light"] .home-page .progress-ring > div,
+:root[data-theme="dark"] .home-page .progress-ring > div {
+  background: var(--home-card);
+}
+
+:root[data-theme="light"] .home-page .modal-close,
+:root[data-theme="light"] .home-page .modal .field,
+:root[data-theme="light"] .home-page .profile-menu-actions button {
+  background: #ffffff;
+  color: #303841;
+}
+
+:root[data-theme="dark"] .home-page .modal-close,
+:root[data-theme="dark"] .home-page .modal .field,
+:root[data-theme="dark"] .home-page .profile-menu-actions button {
+  background: #303841;
+  color: #ffffff;
 }
