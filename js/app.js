@@ -1,11 +1,84 @@
 (() => {
   const $ = (s) => document.querySelector(s);
+  function ensureSharedNavigation() {
+    const appShell = $(".app-shell");
+    const path = location.pathname.replace(/\/+$/, "") || "/";
+    const home = path === "/" || path === "/index.html";
+    const learning = path === "/learn" || path.startsWith("/learn/");
+    document.documentElement.classList.add("global-navigation-enabled");
+    document.body.classList.add("global-navigation-enabled");
+
+    if (!document.querySelector("[data-global-navbar]")) {
+      const navbar = document.createElement("header");
+      navbar.className = "topbar home-topbar shared-navbar";
+      navbar.dataset.globalNavbar = "";
+      navbar.innerHTML = `
+        <div class="home-navigation-group">
+          <a class="brand home-brand" href="/" aria-label="صفحه اصلی">
+            <img class="brand-logo" src="/assets/images/mars-logo.png" alt="" />
+            <span class="brand-copy"><strong>آکادمی مارس</strong></span>
+          </a>
+          <nav class="main-navigation home-navigation" aria-label="پیمایش اصلی">
+            <a href="/" id="home-nav-link"${home ? ' aria-current="page"' : ""}>خانه</a>
+            <a href="/learn" id="learn-nav-link"${learning ? ' aria-current="page"' : ""}>درس‌ها</a>
+            <a href="/#practice">آزمون‌ها</a>
+            <a href="/learn#overall-progress">دستاوردها</a>
+            <a href="/#about">درباره ما</a>
+          </nav>
+        </div>
+        <div class="top-actions home-actions">
+          <button class="icon-button" id="search-button" type="button" aria-label="جست‌وجو" title="جست‌وجو">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+          </button>
+          <button class="icon-button notification-button" id="notification-button" type="button" aria-label="اعلان‌ها" title="اعلان‌ها">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg>
+          </button>
+          <span class="connection home-connection" id="connection-status" title="وضعیت اتصال حساب" aria-live="polite"><i></i> در حال بررسی اتصال</span>
+          <button class="register-button" id="register-button" type="button">ثبت‌نام</button>
+          <div class="profile-control" id="profile-control">
+            <button class="profile-button" id="profile-button" type="button" title="پروفایل یادگیرنده" aria-label="پروفایل یادگیرنده">
+              <span class="profile-avatar" aria-hidden="true"><img src="/assets/icons/navigation/profile.png" alt="" /></span>
+              <span class="profile-name" id="profile-name">دانش‌آموز</span>
+            </button>
+          </div>
+        </div>`;
+      if (!home)
+        navbar
+          .querySelectorAll(".home-actions > .icon-button")
+          .forEach((button) => button.remove());
+      if (appShell) appShell.prepend(navbar);
+      else document.body.prepend(navbar);
+    }
+
+    if (!document.querySelector(".mobile-bottom-nav")) {
+      const bottomNav = document.createElement("nav");
+      bottomNav.className = "mobile-bottom-nav";
+      bottomNav.setAttribute("aria-label", "پیمایش موبایل");
+      bottomNav.innerHTML = `
+        <a class="mobile-bottom-nav-item" href="/" data-mobile-nav="home">
+          <img src="/assets/icons/navigation/home.png" alt="" aria-hidden="true" /><span>خانه</span>
+        </a>
+        <a class="mobile-bottom-nav-item" href="/learn" data-mobile-nav="learning">
+          <img src="/assets/icons/navigation/learning.png" alt="" aria-hidden="true" /><span>درس‌ها</span>
+        </a>
+        <a class="mobile-bottom-nav-item" href="/#practice" data-mobile-nav="practice">
+          <img src="/assets/icons/navigation/practice.png" alt="" aria-hidden="true" /><span>مرور</span>
+        </a>
+        <a class="mobile-bottom-nav-item" href="/learn#overall-progress" data-mobile-nav="achievements">
+          <img src="/assets/icons/navigation/achievements.png" alt="" aria-hidden="true" /><span>دستاوردها</span>
+        </a>
+        <button class="mobile-bottom-nav-item mobile-bottom-nav-profile" type="button" data-mobile-profile aria-label="پروفایل">
+          <img src="/assets/icons/navigation/profile.png" alt="" aria-hidden="true" /><span>پروفایل</span>
+        </button>`;
+      document.body.append(bottomNav);
+    }
+  }
+  ensureSharedNavigation();
   const modal = $("#modal-backdrop"),
     content = $("#modal-content"),
     registerButton = $("#register-button"),
     profileButton = $("#profile-button"),
     profileControl = $("#profile-control"),
-    profileMenu = $("#profile-menu"),
     learnPage = $("#learn-page"),
     unitNavigation = $("#unit-navigation"),
     courseContent = $("#course-content");
@@ -1186,7 +1259,7 @@
       <p class="skills-count">${fa(142)} مهارت</p>
     </header>
     ${renderStatusLegend()}
-    <section class="unit-status-section" aria-label="وضعیت تمرین‌ها و آزمونک‌ها">
+    <section class="unit-status-section" id="overall-progress" aria-label="وضعیت تمرین‌ها و آزمونک‌ها">
       <div class="unit-status-list">
         <div class="unit-status-column">${units.slice(0, 7).map(renderUnitStatusRow).join("")}</div>
         <div class="unit-status-column">${units.slice(7, 14).map(renderUnitStatusRow).join("")}</div>
@@ -1391,8 +1464,8 @@
     );
   });
   profileButton.addEventListener("click", () => {
-    if (profileMenu.hidden) openProfileMenu();
-    else closeProfileMenu();
+    if (user) showProfile();
+    else showAuth("signup");
   });
   const mobileNavItems = document.querySelectorAll("[data-mobile-nav]");
   function setMobileNavigationItem(currentItem) {
@@ -1411,7 +1484,9 @@
           ? "achievements"
           : path === "/learn" || path.startsWith("/learn/")
             ? "learning"
-            : "home";
+            : path === "/" || path === "/index.html"
+              ? "home"
+              : null;
     setMobileNavigationItem(currentItem);
   }
   mobileNavItems.forEach((item) =>
@@ -1424,78 +1499,20 @@
   document
     .querySelectorAll("[data-mobile-profile]")
     .forEach((button) =>
-      button.addEventListener("click", () => showAuth("signup")),
+      button.addEventListener("click", () =>
+        user ? showProfile() : showAuth("signup"),
+      ),
     );
   registerButton?.addEventListener("click", () => showAuth("signup"));
-  document.addEventListener("click", (e) => {
-    if (!profileControl.contains(e.target)) closeProfileMenu();
-  });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !profileMenu.hidden) closeProfileMenu();
-  });
-
-  function closeProfileMenu() {
-    profileMenu.hidden = true;
-    profileButton.setAttribute("aria-expanded", "false");
-  }
-  function openProfileMenu() {
-    renderProfileMenu();
-    profileMenu.hidden = false;
-    profileButton.setAttribute("aria-expanded", "true");
-  }
-  function renderProfileMenu() {
+  function renderNavbarAccount() {
     if (registerButton) {
       registerButton.hidden = Boolean(user);
       registerButton.disabled = !authReady || !supabaseClient;
     }
-    if (!registerButton && !user) {
-      if (!authReady) {
-        profileMenu.innerHTML =
-          '<p class="profile-menu-message">در حال بررسی حساب کاربری…</p>';
-        return;
-      }
-      const unavailable = !supabaseClient;
-      profileMenu.innerHTML = `${unavailable ? '<p class="profile-menu-message">اتصال به سامانه‌ی حساب کاربری در دسترس نیست.</p>' : ""}
-        <div class="profile-menu-actions">
-          <button type="button" id="edit-profile-action">ویرایش پروفایل یادگیرنده</button>
-          <button type="button" id="login-action" ${unavailable ? "disabled" : ""}>ورود</button>
-          <button type="button" id="signup-action" ${unavailable ? "disabled" : ""}>ثبت‌نام</button>
-        </div>`;
-      $("#edit-profile-action").onclick = () => {
-        closeProfileMenu();
-        showProfile();
-      };
-      $("#login-action").onclick = () => {
-        closeProfileMenu();
-        showAuth("signin");
-      };
-      $("#signup-action").onclick = () => {
-        closeProfileMenu();
-        showAuth("signup");
-      };
-      return;
-    }
-    if (profileControl) profileControl.hidden = !user;
-    if (!user) {
-      profileMenu.hidden = true;
-      profileMenu.innerHTML = "";
-      profileButton.setAttribute("aria-expanded", "false");
-      return;
-    }
+    if (profileControl) profileControl.hidden = false;
     const headerName = $("#profile-name");
     const name = profileName || "در حال بررسی…";
-    if (headerName) headerName.textContent = name;
-    profileMenu.innerHTML = `<div class="profile-menu-name">${escapeHtml(name)}</div>
-      <div class="profile-menu-email">${escapeHtml(user.email || "")}</div>
-      <div class="profile-menu-actions">
-        <button type="button" id="edit-profile-action">ویرایش پروفایل</button>
-        <button type="button" class="profile-logout" id="logout-action">خروج از حساب</button>
-      </div>`;
-    $("#edit-profile-action").onclick = () => {
-      closeProfileMenu();
-      showProfile();
-    };
-    $("#logout-action").onclick = logout;
+    if (headerName) headerName.textContent = user ? name : "پروفایل";
   }
 
   function showProfile() {
@@ -1505,8 +1522,9 @@
       localStorage.getItem("riazi-yar-display-name") ||
       "";
     openModal(
-      `<div class="eyebrow">پروفایل یادگیرنده</div><h2>سلام قهرمان ریاضی! 😊</h2><p>نام نمایشی تو می‌تونه یک نام مستعار باشه؛ نیازی به واردکردن نام کامل کودک نیست.</p><label for="display-name">نام نمایشی</label><input class="field" id="display-name" maxlength="40" placeholder="مثلاً آریا" value="${escapeHtml(name)}"><button class="btn btn-primary" id="save-name">ذخیره نام</button><p class="muted-note">اطلاعات حساس مثل نشانی، شماره تلفن یا نام کامل کودک لازم نیست.</p>`,
+      `<div class="eyebrow">پروفایل یادگیرنده</div><h2>سلام قهرمان ریاضی! 😊</h2>${user?.email ? `<p class="profile-account-email">${escapeHtml(user.email)}</p>` : ""}<p>نام نمایشی تو می‌تونه یک نام مستعار باشه؛ نیازی به واردکردن نام کامل کودک نیست.</p><label for="display-name">نام نمایشی</label><input class="field" id="display-name" maxlength="40" placeholder="مثلاً آریا" value="${escapeHtml(name)}"><button class="btn btn-primary" id="save-name">ذخیره نام</button>${user ? '<button class="btn profile-logout-button" id="profile-logout" type="button">خروج از حساب</button>' : ""}<p class="muted-note">اطلاعات حساس مثل نشانی، شماره تلفن یا نام کامل کودک لازم نیست.</p>`,
     );
+    $("#profile-logout")?.addEventListener("click", logout);
     $("#save-name").onclick = async () => {
       const displayName = $("#display-name").value.trim();
       localStorage.setItem("riazi-yar-display-name", displayName);
@@ -1518,7 +1536,7 @@
         if (error)
           return showMessage("ذخیره نام در حساب انجام نشد: " + error.message);
         profileName = displayName || "دانش‌آموز";
-        renderProfileMenu();
+        renderNavbarAccount();
       }
       closeModal();
     };
@@ -1547,6 +1565,35 @@
       ),
         ($("#message-ok").onclick = closeModal));
   }
+  function addPasswordVisibilityToggle(input) {
+    if (!input || input.parentElement.classList.contains("password-field")) return;
+    const wrapper = document.createElement("div");
+    wrapper.className = "password-field";
+    input.before(wrapper);
+    wrapper.append(input);
+
+    const toggle = document.createElement("button");
+    toggle.className = "password-visibility-toggle";
+    toggle.type = "button";
+    toggle.setAttribute("aria-label", "نمایش گذرواژه");
+    toggle.setAttribute("aria-pressed", "false");
+    toggle.title = "نمایش گذرواژه";
+    const eyeIcon =
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.4 6.5-9.5 6.5S2.5 12 2.5 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+    const eyeOffIcon =
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.7A10.7 10.7 0 0 1 12 5.5c6.1 0 9.5 6.5 9.5 6.5a15 15 0 0 1-3.2 3.8M6.2 6.2A17 17 0 0 0 2.5 12s3.4 6.5 9.5 6.5a10 10 0 0 0 3.7-.7"></path></svg>';
+    toggle.innerHTML = eyeIcon;
+    toggle.addEventListener("click", () => {
+      const visible = input.type === "password";
+      input.type = visible ? "text" : "password";
+      toggle.innerHTML = visible ? eyeOffIcon : eyeIcon;
+      toggle.setAttribute("aria-label", visible ? "پنهان‌کردن گذرواژه" : "نمایش گذرواژه");
+      toggle.setAttribute("aria-pressed", String(visible));
+      toggle.title = visible ? "پنهان‌کردن گذرواژه" : "نمایش گذرواژه";
+      input.focus();
+    });
+    wrapper.append(toggle);
+  }
   function showAuth(mode = "signin", message = "") {
     const signup = mode === "signup",
       reset = mode === "reset";
@@ -1560,6 +1607,7 @@
       <button class="btn btn-primary auth-submit" id="auth-submit">${signup ? "ساخت حساب" : reset ? "ارسال لینک بازیابی" : "ورود"}</button>
       <div class="auth-links">${signup ? '<button type="button" id="go-signin">قبلاً حساب دارم؛ ورود</button>' : reset ? '<button type="button" id="go-signin">بازگشت به ورود</button>' : '<button type="button" id="go-signup">ساخت حساب جدید</button><button type="button" id="go-reset">رمز عبورم را فراموش کرده‌ام</button>'}</div>
       <p class="muted-note">در ثبت‌نام عمومی، نقش حساب همیشه دانش‌آموز است. نقش معلم یا مدیر از این فرم قابل انتخاب نیست.</p>`);
+    addPasswordVisibilityToggle($("#auth-password"));
     if (signup) $("#go-signin").onclick = () => showAuth("signin");
     if (reset) $("#go-signin").onclick = () => showAuth("signin");
     if (!signup && !reset) {
@@ -1651,17 +1699,17 @@
       localStorage.setItem(STORE, JSON.stringify(state));
       renderStats();
       if (learnPage) renderCourseContent();
-      renderProfileMenu();
+      renderNavbarAccount();
       setConnection("Supabase آماده است", true);
-      closeProfileMenu();
+      closeModal();
     } catch (error) {
-      renderProfileMenu();
+      renderNavbarAccount();
       showMessage(error.message || "خروج از حساب انجام نشد.", "error");
     }
   }
   async function afterLogin() {
     profileName = "";
-    renderProfileMenu();
+    renderNavbarAccount();
     setConnection("متصل به حساب", true);
     await Promise.all([loadProfile(), loadRemoteProgress()]);
     closeModal();
@@ -1684,7 +1732,7 @@
         account.user_metadata?.display_name ||
         "دانش‌آموز";
     }
-    renderProfileMenu();
+    renderNavbarAccount();
   }
   async function loadRemoteProgress() {
     if (!supabaseClient || !user) return;
@@ -1748,7 +1796,7 @@
     ) {
       setConnection("حالت آزمایشی", false);
       authReady = true;
-      renderProfileMenu();
+      renderNavbarAccount();
       return;
     }
     try {
@@ -1766,14 +1814,14 @@
       profileName = "";
       authReady = true;
       setConnection(user ? "متصل به حساب" : "Supabase آماده است", true);
-      renderProfileMenu();
+      renderNavbarAccount();
       if (user) await Promise.all([loadProfile(), loadRemoteProgress()]);
       supabaseClient.auth.onAuthStateChange((event, session) => {
         const previousUserId = user?.id;
         user = session?.user || null;
         if (!user || user.id !== previousUserId) profileName = "";
         authReady = true;
-        renderProfileMenu();
+        renderNavbarAccount();
         if (user) {
           if (event === "PASSWORD_RECOVERY") showPasswordUpdate();
           else if (event === "SIGNED_IN") {
@@ -1793,7 +1841,7 @@
     } catch (e) {
       console.error("Supabase init:", e);
       authReady = true;
-      renderProfileMenu();
+      renderNavbarAccount();
       setConnection("خطا در اتصال", false);
     }
   }
@@ -1801,6 +1849,7 @@
     openModal(
       `<div class="eyebrow">امنیت حساب</div><h2>انتخاب رمز عبور جدید</h2><label for="new-password">رمز عبور جدید</label><input class="field" id="new-password" type="password" minlength="8" placeholder="حداقل ۸ کاراکتر"><button class="btn btn-primary" id="update-password">ذخیره رمز جدید</button><div id="auth-message" class="auth-message"></div>`,
     );
+    addPasswordVisibilityToggle($("#new-password"));
     $("#update-password").onclick = async () => {
       const password = $("#new-password").value;
       if (password.length < 8)

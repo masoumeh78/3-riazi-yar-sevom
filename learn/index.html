@@ -19,41 +19,6 @@
   </head>
   <body>
     <div class="app-shell">
-      <header class="topbar">
-        <a class="brand" href="/" aria-label="صفحه اصلی">
-          <span class="brand-mark">∑</span>
-          <span
-            ><strong>ریاضی‌یار سوم</strong
-            ><small>یادگیری با بازی و شادی</small></span
-          >
-        </a>
-        <div class="top-actions">
-          <span class="connection" id="connection-status"
-            ><i></i> در حال بررسی اتصال</span
-          >
-          <div class="profile-control" id="profile-control">
-            <button
-              class="avatar"
-              id="profile-button"
-              type="button"
-              title="پروفایل"
-              aria-label="پروفایل یادگیرنده"
-              aria-haspopup="true"
-              aria-expanded="false"
-              aria-controls="profile-menu"
-            >
-              😊
-            </button>
-            <div class="profile-menu" id="profile-menu" hidden></div>
-          </div>
-        </div>
-      </header>
-
-      <nav class="main-navigation" aria-label="پیمایش اصلی">
-        <a href="/" id="home-nav-link">خانه</a>
-        <a href="/learn" id="learn-nav-link" aria-current="page">یادگیری</a>
-      </nav>
-
       <main>
         <section id="learn-page" class="learn-layout">
           <aside class="unit-sidebar" id="unit-sidebar">
@@ -70,67 +35,6 @@
         ساخته‌شده برای یادگیری شیرین ریاضی 💜 <span>ریاضی‌یار سوم</span>
       </footer>
     </div>
-
-    <nav class="mobile-bottom-nav" aria-label="پیمایش موبایل">
-      <a class="mobile-bottom-nav-item" href="/" data-mobile-nav="home">
-        <img
-          src="/assets/icons/navigation/home.png"
-          alt=""
-          aria-hidden="true"
-        />
-        <span>خانه</span>
-      </a>
-      <a
-        class="mobile-bottom-nav-item"
-        href="/learn"
-        data-mobile-nav="learning"
-      >
-        <img
-          src="/assets/icons/navigation/learning.png"
-          alt=""
-          aria-hidden="true"
-        />
-        <span>درس‌ها</span>
-      </a>
-      <a
-        class="mobile-bottom-nav-item"
-        href="/#practice"
-        data-mobile-nav="practice"
-      >
-        <img
-          src="/assets/icons/navigation/practice.png"
-          alt=""
-          aria-hidden="true"
-        />
-        <span>مرور</span>
-      </a>
-      <a
-        class="mobile-bottom-nav-item"
-        href="/#overall-progress"
-        data-mobile-nav="achievements"
-      >
-        <img
-          src="/assets/icons/navigation/achievements.png"
-          alt=""
-          aria-hidden="true"
-        />
-        <span>دستاوردها</span>
-      </a>
-      <button
-        class="mobile-bottom-nav-item mobile-bottom-nav-profile"
-        type="button"
-        data-mobile-profile
-        aria-haspopup="dialog"
-        aria-controls="modal-backdrop"
-      >
-        <img
-          src="/assets/icons/navigation/profile.png"
-          alt=""
-          aria-hidden="true"
-        />
-        <span>پروفایل</span>
-      </button>
-    </nav>
 
     <div class="modal-backdrop" id="modal-backdrop" hidden>
       <section
